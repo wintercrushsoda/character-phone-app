@@ -1,0 +1,114 @@
+/* 계산기 (calc). 시안 X5: 오른쪽 정렬 큰 숫자 + 유리 동그라미 단추 4줄 */
+
+.calc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  color: var(--text);
+  background: var(--app-veil);
+  display: flex;
+  flex-direction: column;
+}
+
+.calc-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px calc(46px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.calc-screen {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+.calc-expr {
+  height: 22px;
+  font-size: 17px;
+  color: var(--text-3);
+}
+
+.calc-disp {
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  white-space: nowrap;
+  transition: font-size 150ms ease;
+}
+
+.calc-keys {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.calc-key {
+  height: 74px;
+  padding: 0;
+  border: 0;
+  border-radius: 37px;
+  background: var(--w18);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  color: var(--text-strong);
+  font-size: 30px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.calc-key[data-wide] {
+  grid-column: span 2;
+  padding-left: 30px;
+  justify-content: flex-start;
+}
+
+.calc-key[data-kind="fn"] {
+  background: var(--w32);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.calc-key[data-kind="op"] {
+  background: var(--p-soft);
+  /* 메신저 내 말풍선 글자색과 같은 짙은 폰 색 */
+  color: color-mix(in srgb, var(--p-bg) 65%, #000);
+  font-size: 34px;
+}
+
+.calc-key[data-kind="op"][data-on] {
+  background: var(--text-strong);
+}
+
+.calc-key[data-kind="eq"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-size: 34px;
+}
+
+@media (max-height: 700px) {
+  .calc-key {
+    height: 62px;
+  }
+
+  .calc-keys {
+    gap: 10px;
+  }
+}

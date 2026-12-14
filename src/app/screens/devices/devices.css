@@ -1,0 +1,689 @@
+/*
+ * 기기 화면 (시안 E1·E4·E5). 바탕·제목·주 버튼은 설정 화면의 st-* 를 같이 쓴다.
+ */
+
+.dv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.dv-head-gap {
+  width: 40px;
+}
+
+.dv-pop {
+  animation: dv-pop 200ms var(--ease) backwards;
+}
+
+@keyframes dv-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── E1 설치 비밀번호 ── */
+.dv-field {
+  position: relative;
+  margin-top: 32px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 8px 0 18px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  transition: box-shadow 200ms ease;
+}
+
+.dv-field[data-wrong="true"] {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 138, 128, 0.75);
+}
+
+.dv-field[data-shake="true"] {
+  animation: dv-shake 380ms ease-out;
+}
+
+@keyframes dv-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.dv-password {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+/* 정하기 모드: "비밀번호 확인" 칸은 바로 위 칸에 붙인다 (보기 버튼은 위 칸 하나로 같이 바뀐다) */
+.dv-field + .dv-field {
+  margin-top: 10px;
+  padding-right: 18px;
+}
+
+.dv-password::placeholder {
+  color: var(--text-3);
+}
+
+.dv-eye {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dv-eye[aria-pressed="true"] {
+  background: var(--w14);
+}
+
+.dv-error-box {
+  margin: 10px 4px 0;
+}
+
+.dv-error {
+  margin: 10px 4px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--danger);
+}
+
+.dv-error-box .dv-error {
+  margin: 0;
+}
+
+.dv-link {
+  height: 32px;
+  margin: 4px 0 0 -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 13px var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dv-join {
+  align-self: flex-start;
+  margin-left: -6px;
+}
+
+.dv-help {
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--w12);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+/* 이 기기 카드 (E1·E5) */
+.dv-me {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dv-me-icon,
+.dv-row-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--w14);
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-me-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dv-me-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dv-me-name {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.dv-me-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.dv-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wait);
+  transition: background-color 200ms ease;
+}
+
+.dv-dot[data-ok="true"] {
+  background: var(--ok);
+}
+
+.dv-hint {
+  margin-top: 14px;
+}
+
+.dv-actions {
+  margin-top: auto;
+}
+
+.st-primary.dv-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dv-spin-dark {
+  width: 14px;
+  height: 14px;
+  border-color: rgba(22, 22, 27, 0.2);
+  border-top-color: var(--primary-ink);
+}
+
+/* ── E4 기기 ── */
+.dv-head {
+  justify-content: space-between;
+  margin-right: -12px;
+}
+
+.dv-head-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.dv-inner {
+  /* 아래 떠 있는 "새 기기 연결" 버튼에 가리지 않게 */
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+}
+
+.dv-list {
+  margin: 22px -8px 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 72px;
+}
+
+.dv-row {
+  height: 72px;
+  padding: 0 12px 0 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dv-row:first-child {
+  border-top: 0;
+}
+
+.dv-row[data-fresh="true"] {
+  animation: dv-up 280ms var(--ease) backwards;
+}
+
+.dv-row-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+}
+
+.dv-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dv-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dv-row-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.dv-badge {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--w16);
+  color: var(--text-strong);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dv-row-sub {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dv-remove {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dv-remove-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-remove-dot span {
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+  background: #2a1216;
+}
+
+.dv-note {
+  margin: 12px 8px 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+
+.dv-fab-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dv-fab {
+  pointer-events: auto;
+  height: 52px;
+  padding: 0 24px 0 20px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: 600 16px var(--font);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* 아래 창 (QR · 연결 확인 · 빼기 확인) */
+.dv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.4);
+  cursor: default;
+  animation: dv-fade 200ms ease-out backwards;
+}
+
+.dv-sheet {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  width: min(100% - 16px, 424px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 24px 16px 16px;
+  border-radius: 32px;
+  background: var(--sheet);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  word-break: keep-all;
+  animation: dv-up 280ms var(--ease) backwards;
+}
+
+.dv-sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.dv-sheet-lead {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.dv-sheet-body {
+  margin: 6px 8px 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+}
+
+.dv-qr {
+  margin-top: 18px;
+  width: 176px;
+  height: 176px;
+  box-sizing: border-box;
+  padding: 13px;
+  border-radius: 22px;
+  background: var(--primary-bg);
+}
+
+.dv-qr svg {
+  display: block;
+  width: 150px;
+  height: 150px;
+  fill: var(--primary-ink);
+}
+
+.dv-qr-hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.dv-code {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.dv-wait {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wait);
+  animation: dv-pulse 1.4s ease-in-out infinite;
+}
+
+.dv-ask-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--w14);
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-ask-title {
+  margin-top: 14px;
+}
+
+.dv-two {
+  margin-top: 20px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dv-stack {
+  margin-top: 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dv-soft,
+.dv-solid,
+.dv-danger {
+  height: 50px;
+  border: 0;
+  border-radius: 25px;
+  font: 600 16px var(--font);
+  cursor: pointer;
+}
+
+.dv-soft {
+  background: var(--w16);
+  color: var(--text-strong);
+}
+
+.dv-solid {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.dv-danger {
+  background: var(--danger-fill);
+  color: var(--danger);
+}
+
+.dv-close {
+  margin-top: 18px;
+  width: 100%;
+}
+
+.dv-actions .dv-soft {
+  height: 52px;
+  border-radius: 26px;
+}
+
+@keyframes dv-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dv-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── E5 새 기기에서 ── */
+.dv-join-title {
+  margin-top: 20px;
+}
+
+.dv-codecard {
+  margin-top: 32px;
+  padding: 22px 18px 18px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.dv-codecard-hint {
+  display: block;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.dv-codecard-code {
+  display: block;
+  margin-top: 6px;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.dv-codecard-state {
+  margin-top: 12px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.dv-strong {
+  font-weight: 600;
+}
+
+.dv-type {
+  margin-top: 32px;
+}
+
+.dv-type-box {
+  display: block;
+  padding: 12px 18px;
+  border-radius: 18px;
+}
+
+.dv-type-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.dv-type-input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: 700 28px var(--font);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.dv-type-input::placeholder {
+  color: var(--text-3);
+}
+
+.dv-type + .dv-me,
+.dv-codecard + .dv-me {
+  margin-top: 16px;
+}
+
+@media (hover: hover) {
+  .dv-soft:hover,
+  .dv-eye:hover,
+  .dv-remove:hover {
+    background-color: var(--w28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-pop,
+  .dv-field[data-shake="true"],
+  .dv-row[data-fresh="true"],
+  .dv-scrim,
+  .dv-sheet,
+  .dv-pulse {
+    animation: none;
+  }
+}

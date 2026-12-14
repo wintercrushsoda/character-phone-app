@@ -1,0 +1,9 @@
+{
+  // 설정 파일·스크립트·브라우저 테스트 (Node.js)
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "tests"]
+}

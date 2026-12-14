@@ -1,0 +1,175 @@
+/* 새 메시지 배너 (P-08, 시안 P1) */
+.nb {
+  position: absolute;
+  z-index: 30;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 8px;
+  right: 8px;
+  pointer-events: none;
+}
+
+.nb-card {
+  width: 100%;
+  padding: 12px 14px 8px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--w24);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: left;
+  color: var(--text-strong);
+  cursor: pointer;
+  touch-action: none;
+  /* 흐림(backdrop-filter)이 뒤 화면을 보려면 투명도·움직임이 카드 자신에 있어야 한다 */
+  /* 들어올 때 420ms, 올라갈 때 260ms (시안 M3) */
+  transform: translateY(var(--nb-y, -130%));
+  opacity: 0;
+  transition:
+    transform var(--mo-banner-out) var(--ease),
+    opacity var(--mo-banner-out) ease;
+}
+
+.nb[data-show="true"] .nb-card {
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    transform var(--mo-banner-in) var(--ease),
+    opacity var(--mo-fade) ease;
+}
+
+.nb[data-drag] .nb-card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-card,
+  .nb[data-show="true"] .nb-card {
+    transform: none;
+    transition: opacity var(--mo-reduced) ease;
+  }
+}
+
+.nb-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.nb-face {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+
+.nb-app {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-bg) 60%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  fill: var(--p-c1);
+}
+
+.nb-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.nb-name {
+  font-weight: 600;
+}
+
+.nb-room {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: rgba(255, 246, 249, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nb-when {
+  flex: none;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.nb-text {
+  font-size: 15px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+  animation: nb-rise 260ms var(--ease) both;
+}
+
+.nb-count {
+  align-self: flex-start;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: nb-pop 200ms var(--ease) both;
+}
+
+.nb-grab {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+@keyframes nb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes nb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-card,
+  .nb-text,
+  .nb-count {
+    transition: none;
+    animation: none;
+  }
+}

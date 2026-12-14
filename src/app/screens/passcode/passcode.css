@@ -1,0 +1,238 @@
+/* 잠금 암호 (pc). 배경화면 위에 흐리고 어둡게 깔고 그 위에 숫자판 */
+.pc {
+  position: absolute;
+  inset: 0;
+  padding-top: env(safe-area-inset-top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--icon);
+  background: var(--app-veil);
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  backdrop-filter: blur(30px) saturate(1.3);
+}
+
+.pc .statusbar {
+  align-self: stretch;
+}
+
+/* 간격은 기준 높이 844에서 시안 값, 낮은 화면에서는 비율대로 줄어든다 (cqh = 폰 높이의 1%) */
+.pc-lock {
+  flex: none;
+  margin-top: clamp(12px, 6.9cqh, 58px);
+  opacity: 0.9;
+}
+
+.pc-title {
+  margin: 14px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pc-dots {
+  margin-top: 22px;
+  display: flex;
+  gap: 22px;
+}
+
+.pc-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  transition:
+    background-color 120ms ease,
+    border-color 200ms ease;
+}
+
+.pc-dot[data-on="true"] {
+  background: var(--icon);
+}
+
+.pc-dot[data-done="true"] {
+  background: var(--p-soft);
+  border-color: var(--p-soft);
+}
+
+/* 틀렸을 때: 옆으로 작게 세 번 */
+@keyframes pc-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-9px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.pc-shake {
+  animation: pc-shake 380ms ease-out;
+}
+
+@keyframes pc-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pc-step-in {
+  animation: pc-step-in 320ms var(--ease);
+}
+
+.pc-hint {
+  height: 18px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--icon) 60%, transparent);
+  transition:
+    color 200ms ease,
+    opacity 200ms ease;
+}
+
+.pc-hint[data-error="true"],
+.pc-hint--error {
+  color: var(--accent);
+}
+
+.pc-hint--error[data-show="false"] {
+  opacity: 0;
+}
+
+.pc-keys {
+  --key: clamp(60px, 9.25cqh, 78px);
+  margin-top: clamp(14px, 4.75cqh, 40px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--key));
+  column-gap: 26px;
+  row-gap: clamp(10px, 1.9cqh, 16px);
+}
+
+.pc-key {
+  width: var(--key);
+  height: var(--key);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--icon);
+  font-size: 34px;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+@media (hover: hover) {
+  .pc-key:hover {
+    background-color: var(--w26);
+  }
+}
+
+.pc-key:active {
+  background-color: rgba(255, 255, 255, 0.46);
+  transition-duration: 0ms;
+}
+
+.pc-bottom {
+  align-self: stretch;
+  margin-top: auto;
+  padding: 8px 52px calc(clamp(12px, 5.2cqh, 44px) + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+}
+
+.pc-text {
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.pc-text[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pc-done {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pc-done-in 360ms var(--ease);
+}
+
+@keyframes pc-done-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pc-check {
+  margin-top: clamp(40px, 25cqh, 210px);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-done .pc-title {
+  margin-top: 20px;
+}
+
+.pc-done-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: color-mix(in srgb, var(--icon) 72%, transparent);
+  text-align: center;
+}
+
+.pc-primary {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  height: 54px;
+  border: 0;
+  border-radius: 27px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    filter 150ms ease;
+}
+
+.pc-primary:active {
+  transform: scale(0.97);
+}

@@ -1,0 +1,40 @@
+/* 내 앱 (ca). 다른 폰 앱과 같은 덮개 + 큰 제목 */
+.ca {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  color: var(--text);
+  background: var(--app-veil);
+  display: flex;
+  flex-direction: column;
+}
+
+.ca-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 8px 24px calc(40px + env(safe-area-inset-bottom));
+}
+
+.ca-title {
+  margin: 0 0 16px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.ca-glyph {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.ca-error {
+  margin: 24px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-2);
+  word-break: keep-all;
+}

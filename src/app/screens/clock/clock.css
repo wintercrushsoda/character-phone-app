@@ -1,0 +1,310 @@
+/* 시계 (clk). 시안 X4: 위 알약 고르개 + 시계 / 스톱워치 / 타이머 */
+
+.clk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  color: var(--text);
+  background: var(--app-veil);
+  display: flex;
+  flex-direction: column;
+}
+
+.clk-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.clk-tabs {
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--w16);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--w12);
+  display: flex;
+  gap: 2px;
+}
+
+.clk-tab {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 300ms ease,
+    color 300ms ease;
+}
+
+.clk-tab[aria-selected="true"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.clk-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: clk-pop 200ms var(--ease) backwards;
+}
+
+/* 시계 */
+.clk-clock {
+  padding-top: 96px;
+}
+
+.clk-date {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.clk-digital {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  color: var(--text-strong);
+}
+
+.clk-hm {
+  font-size: 100px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.clk-sec {
+  width: 44px;
+  margin-left: 6px;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--text-2);
+}
+
+.clk-face {
+  position: relative;
+  margin-top: 44px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+}
+
+.clk-face svg {
+  position: absolute;
+  inset: 0;
+}
+
+.clk-hand {
+  stroke: var(--text-strong);
+  stroke-linecap: round;
+}
+
+.clk-hand-sec {
+  stroke: var(--p-soft);
+  stroke-linecap: round;
+}
+
+.clk-pin {
+  fill: var(--p-soft);
+}
+
+/* 스톱워치 */
+.clk-watch {
+  align-self: stretch;
+  padding-top: 92px;
+}
+
+.clk-sw {
+  font-size: 72px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+
+.clk-btns {
+  width: 310px;
+  margin-top: 44px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.clk-timer .clk-btns {
+  margin-top: 34px;
+}
+
+.clk-round {
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clk-round[data-dim] {
+  color: var(--text-3);
+}
+
+.clk-round[data-tone="go"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.clk-round[data-tone="stop"] {
+  background: var(--danger-fill);
+  color: var(--danger);
+}
+
+.clk-laps-wrap {
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+  margin: 28px 16px 0;
+  padding-bottom: 36px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.clk-laps {
+  margin: 0;
+  padding: 4px 0;
+  border-radius: 24px;
+  list-style: none;
+}
+
+.clk-laps li {
+  height: 44px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.clk-laps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.clk-laps li span:first-child {
+  color: var(--text-2);
+}
+
+.clk-laps li[data-new] {
+  animation: clk-rise 260ms var(--ease) backwards;
+}
+
+/* 타이머 */
+.clk-timer {
+  padding-top: 52px;
+}
+
+.clk-ring {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clk-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.clk-ring-bg {
+  fill: none;
+  stroke: color-mix(in srgb, var(--icon) 18%, transparent);
+}
+
+.clk-ring-fg {
+  fill: none;
+  stroke: var(--p-soft);
+  stroke-linecap: round;
+  transition: stroke-dasharray 1s linear;
+}
+
+.clk-tm {
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+
+.clk-chips {
+  min-width: 0;
+  margin: 30px 0 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  gap: 8px;
+  transition: opacity 300ms ease;
+}
+
+.clk-chips:disabled {
+  opacity: 0.4;
+}
+
+.clk-chip {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--w18);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.clk-chip[aria-pressed="true"] {
+  background: var(--p-soft);
+  color: color-mix(in srgb, var(--p-bg) 65%, #000);
+}
+
+@media (max-height: 700px) {
+  .clk-clock,
+  .clk-watch {
+    padding-top: 40px;
+  }
+
+  .clk-timer {
+    padding-top: 24px;
+  }
+}
+
+@keyframes clk-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes clk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

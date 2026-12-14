@@ -1,0 +1,71 @@
+/* 물 마시기 (예시 앱). 다른 앱과 겹치지 않게 이름 앞에 water- 를 붙인다 */
+.water {
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.water-count {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+
+.water-goal {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.water-say {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.water-cups {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 12px;
+}
+
+.water-cup {
+  height: 56px;
+  border-radius: 10px 10px 16px 16px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 200ms ease;
+}
+
+.water-cup[data-on="true"] {
+  background: var(--p-soft);
+}
+
+.water-add {
+  margin-top: 36px;
+  height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.water-reset {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}

@@ -1,0 +1,324 @@
+/* 디자인 값. 기준은 docs/DESIGN_STANDARD.md — 값을 바꾸면 그 문서도 같이 고친다. */
+/*
+ * 화면 테마 (T7): 어둠이 기본, <html data-theme="light">면 밝음.
+ * 배경화면 위에 그대로 그리는 곳(잠금·홈·폰 카드)은 .scheme-dark를 붙여 늘 어둠 값을 쓴다.
+ * 값을 바꾸면 docs/DESIGN_STANDARD.md "밝음 테마 (T7)" 표도 같이 고친다.
+ */
+:root,
+.scheme-dark {
+  --bg: #0e0e12;
+  --veil: rgba(8, 8, 12, 0.5);
+  --text: #f4f1f3;
+  --text-strong: #fff6f9;
+  --text-2: rgba(244, 241, 243, 0.72);
+  --text-3: rgba(244, 241, 243, 0.45);
+  --primary-bg: #f4f1f3;
+  --primary-ink: #16161b;
+  --ok: #7be0a0;
+  --wait: #ffc46b;
+  --badge: #ff3b30;
+  /* 지우기처럼 되돌릴 수 없는 일의 글자 색 */
+  --danger: #ff8a80;
+  /* 지우기 단추 바탕 (붉은 유리) */
+  --danger-fill: rgba(255, 138, 128, 0.16);
+
+  /* 선 아이콘 · 줄 사이 선 · 아이콘 칸 · 작은 알약 */
+  --icon: #fff;
+  --line: rgba(255, 255, 255, 0.12);
+  --fill: rgba(255, 255, 255, 0.14);
+  --pill: rgba(255, 255, 255, 0.14);
+  /* 아래 창 손잡이 */
+  --handle: rgba(255, 255, 255, 0.3);
+  /* 아래 창 안 목록 카드 */
+  --group: rgba(255, 255, 255, 0.08);
+  /* 앱 안 유리 카드 (위젯 재질) + 안쪽 선 */
+  --card: rgba(255, 255, 255, 0.2);
+  --card-line: 0 0 #0000;
+  /* 아래 창 · PC 창 + 그림자, 창 뒤 덮개 */
+  --sheet: rgba(30, 30, 36, 0.72);
+  --sheet-shadow: 0 0 #0000;
+  --scrim: rgba(8, 8, 12, 0.4);
+  /* 폰 안 앱 화면(잠금 암호·메신저) 바탕: 배경화면 위에 흐려서 깐다 */
+  --app-veil: rgba(20, 8, 14, 0.34);
+  /* 독 */
+  --dock: rgba(255, 255, 255, 0.16);
+  --dock-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.25);
+  /* 동그란 버튼 (작은 버튼 재질) */
+  --round: rgba(255, 255, 255, 0.18);
+  /* 날짜 칩 · 입력 칸 */
+  --chip: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.12);
+  /* 글 넣는 칸 (어두운 홈) */
+  --field: rgba(0, 0, 0, 0.22);
+  /* 세그먼트 칸: 바탕 / 고른 칸 / 고른 칸 글자 / 고른 칸 그림자 */
+  --seg: rgba(255, 255, 255, 0.16);
+  --seg-on: #f4f1f3;
+  --seg-on-ink: #16161b;
+  --seg-on-shadow: 0 0 #0000;
+  /* 홈 막대 */
+  --homebar: rgba(255, 255, 255, 0.85);
+  /* 그림자 색 (가운데 폰 카드 등) */
+  --shadow: rgba(0, 0, 0, 0.5);
+  /* 위젯 유리 진하기에 더하는 값 */
+  --glass-lift: 0;
+
+  /* 흰 덧칠 단계 (--w14 = 흰색 14%). 밝음에서는 같은 자리에 진한 색을 절반 세기로 칠한다 */
+  --w05: rgba(255, 255, 255, 0.05);
+  --w06: rgba(255, 255, 255, 0.06);
+  --w08: rgba(255, 255, 255, 0.08);
+  --w10: rgba(255, 255, 255, 0.1);
+  --w12: rgba(255, 255, 255, 0.12);
+  --w14: rgba(255, 255, 255, 0.14);
+  --w16: rgba(255, 255, 255, 0.16);
+  --w18: rgba(255, 255, 255, 0.18);
+  --w20: rgba(255, 255, 255, 0.2);
+  --w22: rgba(255, 255, 255, 0.22);
+  --w24: rgba(255, 255, 255, 0.24);
+  --w25: rgba(255, 255, 255, 0.25);
+  --w26: rgba(255, 255, 255, 0.26);
+  --w28: rgba(255, 255, 255, 0.28);
+  --w30: rgba(255, 255, 255, 0.3);
+  --w32: rgba(255, 255, 255, 0.32);
+  --w35: rgba(255, 255, 255, 0.35);
+
+  --font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Apple SD Gothic Neo",
+    "Noto Sans KR", sans-serif;
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f0f3;
+  --veil: rgba(246, 242, 245, 0.74);
+  --text: #1c1a1e;
+  --text-strong: #121014;
+  --text-2: rgba(28, 26, 30, 0.64);
+  --text-3: rgba(28, 26, 30, 0.5);
+  --primary-bg: #1c1a1e;
+  --primary-ink: #fff;
+  --danger: #c0392b;
+  --danger-fill: rgba(192, 57, 43, 0.1);
+
+  --icon: #1c1a1e;
+  --line: rgba(28, 26, 30, 0.1);
+  --fill: rgba(28, 26, 30, 0.06);
+  --pill: rgba(28, 26, 30, 0.07);
+  --handle: rgba(28, 26, 30, 0.2);
+  --group: #fff;
+  --card: rgba(255, 255, 255, 0.78);
+  --card-line: inset 0 0 0 0.5px rgba(28, 26, 30, 0.06);
+  --sheet: rgba(250, 248, 251, 0.86);
+  --sheet-shadow: 0 -8px 40px rgba(60, 20, 40, 0.12);
+  --scrim: rgba(20, 10, 16, 0.18);
+  --app-veil: rgba(255, 248, 251, 0.62);
+  --dock: rgba(255, 255, 255, 0.62);
+  --dock-shadow: inset 0 0 0 0.5px rgba(28, 26, 30, 0.08), 0 12px 32px rgba(60, 20, 40, 0.14);
+  --round: rgba(255, 255, 255, 0.72);
+  --chip: rgba(255, 255, 255, 0.7);
+  --input: rgba(255, 255, 255, 0.8);
+  --field: rgba(28, 26, 30, 0.05);
+  --seg: rgba(28, 26, 30, 0.07);
+  --seg-on: #fff;
+  --seg-on-ink: #1c1a1e;
+  --seg-on-shadow: 0 1px 4px rgba(28, 26, 30, 0.14);
+  --homebar: rgba(28, 26, 30, 0.8);
+  --shadow: rgba(60, 20, 40, 0.25);
+  --glass-lift: 0.58;
+  /* 겹친 사진 사이 틈 · 고른 동그라미 바깥 틈 (어둠은 자리마다 값이 달라 각 CSS의 기본값을 쓴다) */
+  --ring-gap: #f2f0f3;
+  --option-bg: #fff;
+
+  --w05: rgba(28, 26, 30, 0.025);
+  --w06: rgba(28, 26, 30, 0.03);
+  --w08: rgba(28, 26, 30, 0.04);
+  --w10: rgba(28, 26, 30, 0.05);
+  --w12: rgba(28, 26, 30, 0.06);
+  --w14: rgba(28, 26, 30, 0.07);
+  --w16: rgba(28, 26, 30, 0.08);
+  --w18: rgba(28, 26, 30, 0.09);
+  --w20: rgba(28, 26, 30, 0.1);
+  --w22: rgba(28, 26, 30, 0.11);
+  --w24: rgba(28, 26, 30, 0.12);
+  --w25: rgba(28, 26, 30, 0.125);
+  --w26: rgba(28, 26, 30, 0.13);
+  --w28: rgba(28, 26, 30, 0.14);
+  --w30: rgba(28, 26, 30, 0.15);
+  --w32: rgba(28, 26, 30, 0.16);
+  --w35: rgba(28, 26, 30, 0.175);
+
+  color-scheme: light;
+}
+
+/* 배경화면 위에 그리는 곳은 테마와 상관없이 흰 글자 (잠금·홈·폰 카드) */
+.scheme-dark {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * 포인트 글자 --accent: 어둠은 폰의 soft, 밝음은 c1 (밝은 바탕 위 대비).
+ * 폰 색(--p-*)은 아래쪽 요소에서 정해지므로 요소마다 다시 계산되게 모든 요소에 둔다.
+ */
+* {
+  --accent: var(--p-soft);
+}
+
+:root[data-theme="light"] * {
+  --accent: var(--p-c1);
+}
+
+:root .scheme-dark,
+:root .scheme-dark * {
+  --accent: var(--p-soft);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 3px;
+}
+
+/* 유리 재질은 세 가지 + 어두운 창 하나만 쓴다 */
+.glass-dock {
+  background: var(--dock);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: var(--dock-shadow);
+}
+
+/* 위젯 유리는 폰 테마의 위젯 재질(T-05)을 따른다: 폰 틀이 --glass-a, --glass-blur를 정한다 */
+/* 밝음에서는 같은 재질 값에 --glass-lift(0.58)를 더해 하얀 카드가 된다 (보통 0.2 → 0.78) */
+.glass-widget {
+  background: rgba(255, 255, 255, calc(var(--glass-a, 0.2) + var(--glass-lift)));
+  box-shadow: var(--card-line);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur, 24px)) saturate(1.4);
+}
+
+.glass-button {
+  background: var(--round);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* 아래 창 · PC 창. 밝음에서는 밝은 유리 + 위쪽 그림자 */
+.glass-dark {
+  background: var(--sheet);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: var(--sheet-shadow);
+}
+
+/*
+ * 메신저 테마 (T-02·T-03). 말풍선 색·모양은 모두 이 변수로 칠한다.
+ * 채팅방 테마를 고르거나 꾸미면 이 변수만 덮어쓰면 된다. 폰 색(--p-*)을 쓰므로 폰 틀 안에서 정한다.
+ */
+.chat-theme {
+  --chat-me-bg: var(--p-soft);
+  --chat-me-ink: color-mix(in srgb, var(--p-bg) 65%, #000);
+  --chat-other-bg: rgba(255, 255, 255, 0.2);
+  --chat-other-ink: var(--text-strong);
+  --chat-other-shadow: 0 0 #0000;
+  --chat-read: var(--accent);
+  --chat-time: var(--text-3);
+  --chat-font-size: 16px;
+  --chat-radius: 18px;
+  --chat-radius-tight: 6px;
+  --chat-bubble-max: 252px;
+  --chat-avatar: 34px;
+}
+
+/* 밝음: 내 말풍선은 그 폰의 c1에 흰 글자, 캐릭터 말풍선은 흰 바탕 (T7) */
+:root[data-theme="light"] .chat-theme:not(.scheme-dark) {
+  --chat-me-bg: var(--p-c1);
+  --chat-me-ink: #fff;
+  --chat-other-bg: #fff;
+  --chat-other-ink: var(--text);
+  --chat-other-shadow: 0 1px 2px rgba(60, 20, 40, 0.06);
+}
+
+/* 누르는 것 공통: 누르면 살짝 작아지고, 마우스를 올리면 살짝 밝아진다 */
+.tap {
+  transition:
+    transform 160ms ease,
+    filter 150ms ease;
+  cursor: pointer;
+}
+
+.tap:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .tap:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 테마가 바뀔 때 300ms로 색만 바뀐다 (움직임 줄이기면 아래 규칙이 끈다) */
+:root[data-theme-changing] *,
+:root[data-theme-changing] *::before,
+:root[data-theme-changing] *::after {
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    fill 300ms ease,
+    stroke 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: 움직임 줄이기 설정은 모든 전환을 덮어써야 한다 */
+    transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: 위와 같음 */
+    animation: none !important;
+  }
+}

@@ -1,0 +1,319 @@
+/* 먼저 톡 알림 권하기 (시안 F1·F2). 색은 테마 변수, 포인트 색만 여기서 정한다 */
+.pu-card,
+.pu-chat,
+.pu-blocked,
+.pu-row,
+.pu-sheet {
+  --pu-accent: #f0cdd8;
+  --pu-accent-bg: rgba(240, 205, 216, 0.14);
+}
+
+:root[data-theme="light"] :is(.pu-card, .pu-chat, .pu-blocked, .pu-row, .pu-sheet) {
+  --pu-accent: #a24c67;
+  --pu-accent-bg: rgba(162, 76, 103, 0.1);
+}
+
+.pu-card {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--card-line);
+}
+
+.pu-card-head,
+.pu-chat-head {
+  display: flex;
+  gap: 12px;
+}
+
+.pu-chat-head {
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.pu-tile {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--pu-accent-bg);
+  color: var(--pu-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pu-tile--danger {
+  background: var(--danger-fill);
+  color: var(--danger);
+}
+
+.pu-tile--plain {
+  background: var(--fill);
+  color: var(--icon);
+}
+
+.pu-card-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pu-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pu-card-body {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.pu-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.pu-main,
+.pu-soft {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 25px;
+  font: 600 15px var(--font);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pu-main {
+  flex: 1;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.pu-soft {
+  background: var(--pill);
+  color: var(--text);
+}
+
+.pu-small {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.pu-wide {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.pu-big {
+  height: 50px;
+  margin-top: 16px;
+  font-size: 16px;
+}
+
+.pu-on {
+  margin: 10px 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ok);
+}
+
+.pu-blocked,
+.pu-row {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--card-line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: 400 15px var(--font);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pu-blocked {
+  margin-top: 10px;
+}
+
+.pu-blocked-label,
+.pu-row-label {
+  flex: 1;
+}
+
+.pu-row-label {
+  font-size: 16px;
+}
+
+.pu-fix {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pu-accent);
+}
+
+.pu-row-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+}
+
+.pu-row-value[data-state="denied"] {
+  color: var(--danger);
+}
+
+/* 대화방 안 카드: 메시지 밑에 떠오른다 */
+.pu-chat {
+  margin: 18px 4px 4px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--card-line);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  animation: pu-rise 320ms var(--ease) both;
+}
+
+@keyframes pu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pu-chat {
+    animation: none;
+  }
+}
+
+/* 아래 창 (PC는 가운데) */
+.pu-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.pu-scrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: var(--scrim);
+  cursor: default;
+}
+
+.pu-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  border-radius: 32px;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+}
+
+.pu-handle {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 3px;
+  background: var(--handle);
+}
+
+@media (min-width: 768px) {
+  .pu-sheet {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    padding-top: 22px;
+  }
+
+  .pu-handle {
+    display: none;
+  }
+}
+
+.pu-sheet-title {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  text-align: center;
+}
+
+.pu-sheet-lead {
+  margin: 8px 12px 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.pu-steps {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--group);
+  box-shadow: var(--card-line);
+}
+
+.pu-steps li {
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.pu-steps li + li {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+
+.pu-step-n {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,43 @@
+{
+  // Cloudflare 배포 설정
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "character-phone",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "binding": "ASSETS",
+    // /p/<폰ID>/ 같은 화면 주소는 index.html로 보낸다
+    "not_found_handling": "single-page-application",
+    // /api/* 는 화면 파일보다 서버가 먼저 받는다
+    "run_worker_first": ["/api/*"]
+  },
+  // 저장소(Durable Object). 계정 저장소: 기기 등록·연결·동기화 기록, 사진 저장소: 주인(폰·common)마다 사진 내용
+  "durable_objects": {
+    "bindings": [
+      { "name": "ACCOUNT", "class_name": "AccountObject" },
+      { "name": "PHOTOS", "class_name": "PhotoObject" }
+    ]
+  },
+  // 저장소 종류가 바뀔 때마다 한 줄씩 늘린다. 지난 줄은 고치지 않는다.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AccountObject"] },
+    { "tag": "v2", "new_sqlite_classes": ["PhotoObject"] }
+  ],
+  // 지금 버전의 배포 시각. 설치 비밀번호를 앱 첫 화면에서 정할 수 있는 30분을 잰다.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // 설치 비밀번호(INSTALL_PASSWORD)는 꼭 넣지 않아도 된다(배포 뒤 30분 안에 앱에서 정함).
+  // 대시보드에 넣으면 그 값이 앞선다. 값은 코드에 없고 Cloudflare에만 있다 (.dev.vars.example 참고).
+  // develop·feature/* 브랜치의 미리보기 주소(wrangler preview) 설정.
+  // 미리보기는 위의 운영 설정을 물려받지 않는다. 코드가 env.ACCOUNT·env.PHOTOS를 읽으니 연결(binding)만 다시 적는다.
+  // 클래스와 migrations는 위에 그대로 두면 미리보기마다 따로 된 저장소가 저절로 생긴다.
+  // 비밀값(INSTALL_PASSWORD)은 여기 적지 못한다. 넣으려면 대시보드 Settings → Previews Base에서 넣는다.
+  "previews": {
+    "version_metadata": { "binding": "CF_VERSION_METADATA" },
+    "durable_objects": {
+      "bindings": [
+        { "name": "ACCOUNT", "class_name": "AccountObject" },
+        { "name": "PHOTOS", "class_name": "PhotoObject" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,95 @@
+import type { ThemeMode } from "@app/theme";
+import type { AiErrorKind, Depth, ProviderId } from "@core/ai";
+
+/**
+ * 설정 화면 글귀 전부 (시안 G1, 테마는 T7). 문구를 고칠 때는 이 파일만 고친다.
+ */
+export const COPY = {
+  back: "뒤로",
+  title: "설정",
+  /** 먼저 톡 하루 한도 (I-07, 시안 F1·F2) */
+  limits: {
+    title: "먼저 톡 하루 한도",
+    used: "오늘 보낸 먼저 톡",
+    usedOf: (used: number, cap: number) => `${used} / ${cap}회`,
+    usedNoCap: (used: number) => `${used}회 · 한도 없음`,
+    keep: "한도 지키기",
+    perPair: "페어 하나당",
+    total: "모두 합쳐서",
+    times: (n: number) => `${n}회`,
+    less: (what: string) => `${what} 줄이기`,
+    more: (what: string) => `${what} 늘리기`,
+    hint: "한도에 닿으면 그날은 먼저 톡만 쉬어요. 내가 보내는 대화는 그대로예요. 자정에 다시 세요.",
+    hintOff: "한도가 꺼져 있어요. 먼저 톡이 횟수 제한 없이 와요.",
+    askTitle: "한도를 끌까요?",
+    askBody: "먼저 톡이 횟수 제한 없이 와요. AI 사용량과 비용이 크게 늘 수 있어요.",
+    cancel: "취소",
+    off: "끄기",
+  },
+  /** 화면 테마 (T7) */
+  screen: "화면",
+  theme: "테마",
+  themeLabel: "화면 테마",
+  themes: [
+    ["auto", "자동"],
+    ["light", "밝게"],
+    ["dark", "어둡게"],
+  ] as const satisfies readonly (readonly [ThemeMode, string])[],
+  themeNote:
+    "자동은 기기의 밝음·어둠 설정을 따라가요. 잠금화면과 홈 화면은 배경화면 색 그대로예요.",
+  ai: "AI",
+  lead: "답장을 만들 AI를 고르고 키를 넣어요.",
+  provider: "AI 회사",
+  keyLabel: (name: string) => `${name} API 키`,
+  keyEmpty: "키를 붙여넣어 주세요",
+  keyInput: "키를 여기에 붙여넣어 주세요",
+  paste: "붙여넣기",
+  change: "바꾸기",
+  confirm: "확인",
+  getKey: {
+    claude: "Anthropic에서 키 받기",
+    gemini: "Google AI Studio에서 키 받기",
+  } satisfies Record<ProviderId, string>,
+  checking: "연결 확인 중",
+  connected: "연결됐어요",
+  /** 키 확인이 안 됐을 때. 저장해 둔 키는 그대로 둔다 */
+  checkFailed: (kind: AiErrorKind) =>
+    kind === "key"
+      ? "키가 맞지 않아요. 다시 확인해 주세요"
+      : kind === "offline"
+        ? "인터넷이 끊겨서 확인하지 못했어요"
+        : kind === "busy" || kind === "limit"
+          ? "AI 회사가 바빠요. 잠시 뒤에 다시 해 주세요"
+          : "확인하지 못했어요. 키를 다시 확인해 주세요",
+  model: "모델",
+  custom: "직접 입력",
+  customName: "모델 이름",
+  customHint: "모델 이름 (API에 보내는 이름)",
+  isDefault: "기본",
+  noList: "키를 넣으면 쓸 수 있는 모델 목록을 Google에서 받아 와요.",
+  depth: "생각 깊이",
+  depths: [
+    ["off", "끔"],
+    ["normal", "보통"],
+    ["deep", "깊게"],
+  ] as const satisfies readonly (readonly [Depth, string])[],
+  depthHint: {
+    off: "가장 짧게 생각하고 바로 답해요. 빠르고 비용이 적어요.",
+    normal: "잠깐 생각하고 답해요.",
+    deep: "오래 생각하고 답해요. 답이 늦고 비용이 더 들어요.",
+  } satisfies Record<Depth, string>,
+  note: "키는 이 기기에만 저장돼요. 저장한 뒤에는 끝 네 자리만 보여요.",
+  /** ② 내 서버 (A-08, 시안 E2의 글귀를 따른다) */
+  noteServer: "키는 내 서버에만 암호화해서 저장해요. 저장한 뒤에는 끝 네 자리만 보여요.",
+} as const;
+
+/** 첫 설정 2단계 AI 키 글귀 (시안 E2) */
+export const SETUP_COPY = {
+  step: "2 / 3",
+  title: "AI 키",
+  lead: "답장을 만들 AI의 키예요. 붙여넣으면 바로 확인해요.",
+  later: "모델과 생각 깊이는 기본값으로 시작해요. 나중에 폰 관리 → 메뉴 → 설정에서 바꿔요.",
+  note: "키는 내 서버에만 암호화해서 저장해요.",
+  next: "다음",
+  skip: "나중에 할게요",
+} as const;

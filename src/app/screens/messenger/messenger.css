@@ -1,0 +1,1211 @@
+/* 메신저 (ms). 말풍선 색·모양은 theme/tokens.css의 .chat-theme 변수를 쓴다 */
+
+.ms {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text);
+  /* 배경화면은 이미 흐려서 덮개 색만 깐다. 여기에 흐림을 또 걸면 안쪽 창(서랍·메뉴)의 흐림이 먹지 않는다 */
+  background: var(--app-veil);
+}
+
+.ms-screen {
+  position: absolute;
+  inset: 0;
+  padding-top: env(safe-area-inset-top);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───── 친구 목록 ───── */
+.ms-friends-head {
+  padding: 8px 24px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.ms-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+/* E2: 큰 카드 대신 줄 목록. 무리 이름 → 76px 줄 */
+.ms-group-label {
+  margin: 18px 24px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ms-friend-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-friend {
+  width: 100%;
+  height: 76px;
+  padding: 0 24px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.ms-friend:hover {
+  background: var(--w06);
+}
+
+/* 구분선은 글자가 시작하는 곳부터 */
+.ms-friend-body {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: inset 0 -0.5px 0 var(--w14);
+}
+
+.ms-friend-list li:last-child .ms-friend-body {
+  box-shadow: none;
+}
+
+.ms-friend-top,
+.ms-friend-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms-friend-top {
+  align-items: baseline;
+}
+
+.ms-friend-bottom {
+  align-items: center;
+}
+
+.ms-friend-name {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ms-friend-rooms {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.ms-friend-last {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-friend-when {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.ms-friend-when[data-unread="true"] {
+  color: var(--accent);
+}
+
+.ms-badge {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--badge);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-hint {
+  margin: 10px 24px 0;
+  font-size: 12px;
+  line-height: 18px;
+  word-break: keep-all;
+  color: var(--text-3);
+}
+
+/* ───── 대화방 ───── */
+/* 앞뒤 이동은 theme/motion.css 의 .mo-push(대화방) · .mo-under(친구 목록) */
+.ms-friends-wrap,
+.ms-chat-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.ms-friends {
+  --empty-top: 230px;
+}
+
+.ms-chat-head {
+  height: 56px;
+  flex: none;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ms-round {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ms-chat-head .ms-round {
+  width: 40px;
+  height: 40px;
+}
+
+.ms-chat-title {
+  min-width: 0;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.ms-chat-room {
+  max-width: 230px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ms-chat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-round-gap {
+  width: 40px;
+  flex: none;
+}
+
+/* 말풍선은 아래에서부터 쌓인다 (column-reverse: 새 말이 오면 맨 아래가 보인 채로) */
+.ms-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column-reverse;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.ms-log-inner {
+  padding: 6px 12px 10px;
+}
+
+.ms-day {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 4px;
+  scroll-margin-top: 12px;
+}
+
+.ms-day:first-child {
+  margin-top: 4px;
+}
+
+.ms-day-pill {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background 400ms ease,
+    color 400ms ease;
+}
+
+/* 날짜로 가기(F7)로 고른 날: 잠깐 빛난다 */
+.ms-day[data-flash] .ms-day-pill {
+  background: var(--chat-me-bg);
+  color: var(--chat-me-ink);
+}
+
+/* 묶음 (시안 E2): 묶음 안 말풍선 간격 3, 묶음 사이 14 */
+.ms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.ms-row[data-first="true"] {
+  margin-top: 14px;
+}
+
+.ms-day + .ms-row {
+  margin-top: 10px;
+}
+
+.ms-row-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-row[data-mine="true"] .ms-row-body {
+  margin-left: auto;
+}
+
+.ms-row-name {
+  margin: 0 0 4px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ms-row-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.ms-row[data-mine="true"] .ms-row-line {
+  flex-direction: row-reverse;
+}
+
+.ms-row[data-fresh] {
+  animation: ms-rise 260ms var(--ease) backwards;
+}
+
+@keyframes ms-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ms-row-avatar {
+  align-self: flex-start;
+}
+
+.ms-row:not([data-first="true"]) .ms-row-avatar {
+  visibility: hidden;
+}
+
+/*
+ * 말풍선 모서리 (시안 E2): 기본 18. 캐릭터 묶음 안에서는 보낸 사람 쪽(왼쪽) 모서리를 6으로 좁혀
+ * 한 덩어리로 보이게 한다 (첫 말풍선 위쪽, 마지막 말풍선 아래쪽은 18). 내 말풍선은 오른쪽 아래만 6.
+ */
+.ms-bubble {
+  max-width: var(--chat-bubble-max);
+  margin: 0;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: var(--chat-radius);
+  background: var(--chat-other-bg);
+  color: var(--chat-other-ink);
+  font-size: var(--chat-font-size);
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: default;
+}
+
+.ms-row:not([data-first="true"]) .ms-bubble {
+  border-top-left-radius: var(--chat-radius-tight);
+}
+
+.ms-row:not([data-last="true"]) .ms-bubble {
+  border-bottom-left-radius: var(--chat-radius-tight);
+}
+
+.ms-row[data-mine="true"] .ms-bubble,
+.ms-bubble[data-mine="true"] {
+  border-radius: var(--chat-radius) var(--chat-radius) var(--chat-radius-tight) var(--chat-radius);
+  background: var(--chat-me-bg);
+  color: var(--chat-me-ink);
+}
+
+/* 행동 묘사 (C-14, 시안 F9): 별표를 뗀 몸짓은 흐린 기울임 글씨. 말풍선 글자색의 60% */
+.ms-act {
+  font-style: italic;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+/* 사진 말풍선 (C-07). 사진을 읽는 동안이나 지운 사진은 폰 색 바탕 */
+.ms-photo {
+  position: relative;
+  width: 176px;
+  height: 214px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--chat-radius);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--p-soft) 0%, var(--p-c1) 55%, var(--p-c2) 100%);
+  cursor: default;
+}
+
+.ms-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ms-meta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding-bottom: 2px;
+  font-size: 11px;
+  color: var(--chat-time);
+}
+
+.ms-row[data-mine="true"] .ms-meta {
+  align-items: flex-end;
+}
+
+.ms-unseen {
+  font-weight: 700;
+  color: var(--chat-read);
+}
+
+.ms-typing {
+  height: 40px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ms-typing > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--chat-other-ink);
+  animation: ms-dot 1.2s ease-in-out infinite;
+}
+
+.ms-typing > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ms-typing > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ms-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* ───── 입력 줄 ───── */
+.ms-composer {
+  flex: none;
+  margin: 6px 12px calc(30px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ms-field {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px 0 16px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-field:focus-within {
+  outline: 2px solid rgba(255, 246, 249, 0.45);
+}
+
+.ms-field input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font: 400 16px var(--font);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.ms-field input::placeholder {
+  color: var(--text-3);
+}
+
+.ms-send {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: ms-pop 200ms var(--ease) backwards;
+}
+
+.ms-stop {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--primary-ink);
+}
+
+@keyframes ms-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───── 대화방 서랍 ───── */
+.ms-sheet-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(10, 4, 8, 0.35);
+}
+
+@keyframes ms-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ms-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 6;
+  max-height: calc(100% - 80px);
+  padding: 10px 16px 16px;
+  border-radius: 34px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.3);
+}
+
+.ms-sheet-handle {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: var(--w35);
+}
+
+.ms-sheet-head {
+  padding: 0 4px 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ms-sheet-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ms-sheet-count {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.ms-sheet-list {
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.ms-room {
+  border-radius: 18px;
+  transition: background 200ms ease;
+}
+
+.ms-room[data-on="true"] {
+  background: var(--w08);
+}
+
+.ms-room-line {
+  padding-right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ms-room-main {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 4px 11px 12px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-room-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ms-room-sub {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.ms-room-last {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-room-more {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--w12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ms-room-acts {
+  padding: 2px 10px 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  animation: ms-pop 200ms var(--ease) backwards;
+}
+
+.ms-room-act {
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ms-room-act[data-danger],
+.ms-menu-item[data-danger] {
+  color: var(--danger);
+}
+
+.ms-sheet-new {
+  height: 52px;
+  flex: none;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* ───── 길게 누르기 ───── */
+.ms-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  padding: 0 16px;
+  background: rgba(10, 4, 8, 0.5);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  animation: ms-fade 200ms ease backwards;
+}
+
+.ms-focus[data-mine="true"] {
+  align-items: flex-end;
+}
+
+.ms-focus[data-mine="false"] > * {
+  margin-left: 42px;
+}
+
+.ms-focus-copy {
+  border-radius: var(--chat-radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  transform: scale(1.03);
+}
+
+.ms-focus .ms-bubble[data-mine="false"] {
+  background: var(--w24);
+}
+
+.ms-menu {
+  width: 220px;
+  border-radius: 20px;
+  overflow: hidden;
+  animation: ms-pop 200ms var(--ease) backwards;
+}
+
+.ms-menu-item {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-menu-item + .ms-menu-item {
+  border-top: 1px solid var(--line);
+}
+
+.ms-menu-item:hover {
+  background: var(--w06);
+}
+
+/* 답장을 못 받았을 때 대화 사이에 뜨는 안내 카드 (A-06, 시안 G3) */
+.ms-error {
+  margin: 16px auto 4px;
+  width: min(300px, 100%);
+  box-sizing: border-box;
+  padding: 14px 14px 12px 16px;
+  border-radius: 20px;
+  animation: ms-rise 260ms var(--ease) backwards;
+}
+
+.ms-error-top {
+  display: flex;
+  gap: 10px;
+}
+
+.ms-error-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--wait);
+}
+
+.ms-error-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ms-error-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ms-error-body {
+  word-break: keep-all;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+.ms-error-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.ms-error-sub,
+.ms-error-retry {
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-error-sub {
+  background: var(--w18);
+  color: var(--text-strong);
+}
+
+.ms-error-retry {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+/* ───── 대화방 서랍 안: 이름 바꾸기(F5) · 비우기·지우기 확인(F6) ───── */
+.ms-room-act[data-off] {
+  opacity: 0.4;
+}
+
+.ms-sheet-view {
+  animation: ms-pop 200ms var(--ease) backwards;
+}
+
+.ms-view-head {
+  padding: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ms-view-spacer {
+  width: 34px;
+}
+
+.ms-rename-field {
+  height: 60px;
+  box-sizing: border-box;
+  padding: 0 8px 0 16px;
+  border-radius: 18px;
+  background: var(--w12);
+  box-shadow: inset 0 0 0 1px var(--w12);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-rename-field:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--w12),
+    0 0 0 2px rgba(255, 246, 249, 0.45);
+}
+
+.ms-rename-inner {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ms-rename-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ms-rename-input {
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  user-select: text;
+}
+
+.ms-rename-input::placeholder {
+  color: var(--text-3);
+}
+
+.ms-rename-clear {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ms-rename-hint {
+  padding: 8px 6px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.ms-view-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-view-btn {
+  height: 50px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--w14);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 300ms ease,
+    color 300ms ease;
+}
+
+.ms-view-btn:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.ms-view-btn[data-tone="main"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.ms-view-btn[data-tone="danger"] {
+  background: var(--danger-fill);
+  color: var(--danger);
+}
+
+/* 사진 보내기 (C-07): 최근 사진 4칸 격자, 고르면 흰 테두리와 체크 */
+.ms-pics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ms-pics-empty {
+  margin: 8px 6px 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.ms-pic {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--w12);
+  cursor: pointer;
+  transition: box-shadow 150ms ease;
+}
+
+.ms-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ms-pic[aria-selected="true"] {
+  box-shadow: inset 0 0 0 3px var(--primary-bg);
+}
+
+/* 사진 위에 테두리를 그리려고 그림 위에 한 겹 더 */
+.ms-pic[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--primary-bg);
+}
+
+.ms-pic-check {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--primary-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-pic[aria-selected="true"] .ms-pic-check {
+  background: var(--primary-bg);
+}
+
+.ms-view-actions--row {
+  margin-top: 14px;
+  flex-direction: row;
+}
+
+.ms-view-actions--row .ms-view-btn {
+  flex: 1;
+  font-size: 15px;
+}
+
+.ms-ask {
+  padding-top: 6px;
+}
+
+.ms-ask-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--danger-fill);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-ask-title {
+  margin: 14px 8px 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.ms-ask-body {
+  margin: 6px 8px 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ───── 날짜로 가기 (F7) ───── */
+.ms-view-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.ms-view-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ms-cal-week,
+.ms-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.ms-cal-week {
+  padding-bottom: 4px;
+}
+
+.ms-cal-wd {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.ms-cal-wd[data-sun] {
+  color: var(--danger);
+}
+
+.ms-cal-grid {
+  row-gap: 2px;
+}
+
+.ms-cal-day {
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 15px;
+  color: var(--text-3);
+  cursor: default;
+}
+
+.ms-cal-day[data-future] {
+  color: color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+.ms-cal-day[data-has] {
+  font-weight: 600;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.ms-cal-day[data-today] {
+  box-shadow: inset 0 0 0 1.5px var(--p-soft);
+}
+
+.ms-cal-day[data-sel] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  box-shadow: none;
+}
+
+.ms-cal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.ms-cal-day[data-has] .ms-cal-dot {
+  background: var(--p-soft);
+}
+
+.ms-cal-day[data-sel] .ms-cal-dot {
+  background: var(--p-c1);
+}
+
+.ms-cal-hint {
+  margin: 10px 6px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* ───── 채팅방 테마 (M2): 테마를 고르면 대화방 바탕을 칠하고, 밝은 바탕이면 글자를 어둡게 ───── */
+.ms-chat[data-look] {
+  background: var(--chat-bg);
+}
+
+.ms-chat[data-look="light"] :is(.ms-chat-head, .ms-log, .ms-composer) {
+  --text: var(--chat-ink);
+  --text-strong: var(--chat-ink);
+  --text-2: var(--chat-ink-2);
+  --text-3: var(--chat-ink-2);
+  color: var(--chat-ink);
+}
+
+.ms-chat[data-look="light"] :is(.ms-chat-head, .ms-composer) .glass-button,
+.ms-chat[data-look="light"] .ms-day-pill {
+  background: var(--chat-chip);
+}
+
+.ms-chat[data-look="light"] .ms-field {
+  background: var(--chat-input);
+}
+
+/* 상태바는 흰 글자로 그려져 있어서, 밝은 바탕에서는 뒤집어 검게 */
+.ms-chat[data-look="light"] > .statusbar {
+  filter: invert(1);
+}
+
+/* 홈 바도 밝은 바탕에서는 어둡게 */
+.frame-layer:has(.ms-chat[data-look="light"]) .homebar span {
+  background: rgba(22, 22, 27, 0.55);
+}
+
+/* 채팅방 배경 사진 (M4): 사진은 z-index -1로 대화방 바탕 바로 위에 깐다 */
+.ms-chat[data-photo] {
+  isolation: isolate;
+}

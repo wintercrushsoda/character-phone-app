@@ -1,0 +1,279 @@
+/* 폰 안 화면의 틀. 폰 색은 --p-bg, --p-c1, --p-c2, --p-soft */
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--p-bg);
+}
+
+/* 그러데이션: 위 c1 → 가운데 bg → 아래 c2 (시안 K1) */
+.wallpaper[data-kind="grad"] {
+  background: linear-gradient(165deg, var(--p-c1) 0%, var(--p-bg) 55%, var(--p-c2) 100%);
+}
+
+/* 내 사진: 꽉 채워 가운데 맞춤. 읽는 동안은 폰 색 바탕 */
+.wallpaper-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: wallpaper-in 300ms ease backwards;
+}
+
+@keyframes wallpaper-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.wallpaper-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+}
+
+.wallpaper-blob--1 {
+  width: 380px;
+  height: 380px;
+  top: -40px;
+  right: -120px;
+  background: var(--p-c1);
+}
+
+.wallpaper-blob--2 {
+  width: 340px;
+  height: 340px;
+  bottom: 80px;
+  left: -130px;
+  background: var(--p-c2);
+}
+
+.statusbar {
+  position: relative;
+  height: 54px;
+  padding: 0 30px 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+  /* 잠금·홈은 흰색, 앱 안에서는 밝음일 때 진한 글자 (T7) */
+  color: var(--icon);
+}
+
+.statusbar--lock {
+  align-self: stretch;
+  font-size: 15px;
+}
+
+.statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusbar-battery {
+  width: 25px;
+  height: 12px;
+  padding: 1.5px;
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  border-radius: 4px;
+}
+
+.statusbar-battery > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* 안쪽 화면이 폰 높이(cqh)에 맞춰 간격을 줄일 수 있게 */
+  container-type: size;
+  overflow: hidden;
+  color: var(--icon);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.frame-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 4, 8, 0.18);
+}
+
+.frame-layer {
+  position: absolute;
+  inset: 0;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  flex-direction: column;
+}
+
+.homebar {
+  position: absolute;
+  left: 50%;
+  bottom: env(safe-area-inset-bottom);
+  width: 160px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.homebar > span,
+.homebar-line {
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--homebar);
+}
+
+/* 위로 미는 동안 막대가 손을 따라 조금 올라간다 (시안 R1) */
+.homebar {
+  touch-action: none;
+}
+
+.homebar > span {
+  transform: translateY(var(--lift, 0px));
+  transition: transform 200ms var(--ease);
+}
+
+/* "↑ 위로 밀면 폰 목록" (시안 R1): 어두운 창 재질 알약, 처음 세 번만 홈 막대 위에 */
+.exit-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 34px);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--mo-fade) ease,
+    visibility 0s linear var(--mo-fade);
+}
+
+.exit-hint[data-show] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--mo-fade) ease 300ms;
+  /* 위로 살짝 세 번 튀어 밀 방향을 알려 준다 */
+  animation: exit-hint-nudge 1.6s ease-in-out 500ms 3;
+}
+
+@keyframes exit-hint-nudge {
+  50% {
+    transform: translate(-50%, -6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit-hint[data-show] {
+    animation: none;
+  }
+}
+
+/* ───── 앱 열기·닫기 (시안 M3): 누른 아이콘 자리에서 커지고 그 자리로 줄어든다 ───── */
+.frame-app {
+  overflow: hidden;
+  transform-origin: var(--ox, 50%) var(--oy, 40%);
+  animation:
+    frame-app-grow var(--mo-open) var(--ease) both,
+    mo-fade-in var(--mo-fade) ease both;
+}
+
+.frame-app[data-leaving] {
+  pointer-events: none;
+  animation:
+    frame-app-shrink var(--mo-close) var(--ease) both,
+    mo-fade-out 200ms ease 160ms both;
+}
+
+/* 아이콘 62 ÷ 화면 390 = 0.159. 둥글기도 아이콘 모양(16px ÷ 0.159)에서 함께 줄어든다 */
+@keyframes frame-app-grow {
+  from {
+    transform: scale(0.159);
+    border-radius: 100px;
+  }
+}
+
+@keyframes frame-app-shrink {
+  to {
+    transform: scale(0.159);
+    border-radius: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-app {
+    animation: mo-fade-in var(--mo-reduced) ease both;
+  }
+
+  .frame-app[data-leaving] {
+    animation: mo-fade-out var(--mo-reduced) ease both;
+  }
+}
+
+/* 채팅방 배경 사진 (시안 M4): 감싼 쪽 바탕 바로 위, 글·말풍선 아래 */
+.chat-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 흐리면 가장자리가 비치지 않게 조금 크게 */
+.chat-photo-img {
+  position: absolute;
+  inset: -24px;
+  transition: filter 300ms ease;
+}
+
+.chat-photo-dim {
+  position: absolute;
+  inset: 0;
+  transition: background 300ms ease;
+}
+
+/* 잠금·홈은 배경화면 위라 테마와 상관없이 흰 글자 (T7) */
+.frame-home,
+.frame-lock {
+  color: var(--icon);
+}
+
+/* ───── 목록에서 막 들어왔을 때 (시안 M4): 배경화면이 1.06배에서 제자리로 ───── */
+.frame[data-arrive] .wallpaper {
+  animation: frame-wall-settle 760ms var(--ease) backwards;
+}
+
+@keyframes frame-wall-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-arrive] .wallpaper {
+    animation: none;
+  }
+}

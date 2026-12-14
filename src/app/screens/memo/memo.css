@@ -1,0 +1,383 @@
+/* 메모 (memo). 시안 X2: 목록(위젯 재질 카드) → 쓰기 화면이 오른쪽에서 밀려 들어온다 */
+
+.memo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  color: var(--text);
+  background: var(--app-veil);
+}
+
+.memo-list,
+.memo-edit {
+  position: absolute;
+  inset: calc(54px + env(safe-area-inset-top)) 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 앞뒤 이동은 theme/motion.css 의 .mo-push(쓰기) · .mo-under(목록) */
+
+.memo-head {
+  padding: 8px 24px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.memo-titles {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.memo-h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.memo-count {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.memo-new {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.memo-card {
+  margin: 16px 16px 0;
+  padding: 4px 0;
+  border-radius: 24px;
+  overflow: hidden auto;
+  min-height: 0;
+  max-height: calc(100% - 100px);
+}
+
+.memo-row {
+  width: 100%;
+  padding: 13px 18px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.memo-row + .memo-row {
+  border-top: 1px solid var(--line);
+}
+
+@media (hover: hover) {
+  .memo-row:hover {
+    background: var(--w06);
+  }
+}
+
+.memo-row-title {
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.memo-row-sub {
+  max-width: 100%;
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.memo-row-first {
+  min-width: 0;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 쓰기 화면 */
+.memo-bar {
+  height: 56px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.memo-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.memo-round {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.memo-trash {
+  color: var(--danger);
+}
+
+.memo-done {
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--w14);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 300ms ease,
+    color 300ms ease;
+}
+
+.memo-done[data-on] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.memo-when {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.memo-fields {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 24px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.memo-title-in,
+.memo-body-in {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  user-select: text;
+}
+
+.memo-title-in {
+  padding: 6px 0;
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.memo-body-in {
+  flex: 1;
+  min-height: 220px;
+  margin-top: 6px;
+  padding: 0;
+  resize: none;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.memo-title-in::placeholder,
+.memo-body-in::placeholder {
+  color: var(--text-3);
+}
+
+.memo-show {
+  margin: 8px 16px calc(30px + env(safe-area-inset-bottom));
+}
+
+.memo-note {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  animation: memo-rise 260ms var(--ease) backwards;
+}
+
+.memo-note-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.memo-note-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.memo-note-text {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-strong);
+  word-break: keep-all;
+  white-space: pre-wrap;
+}
+
+.memo-dots {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.memo-dots > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-strong);
+  animation: memo-dot 1.2s ease-in-out infinite;
+}
+
+.memo-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.memo-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.memo-show-btn {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--w16);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--w12);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.memo-show-btn:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+/* 지우기 확인 */
+.memo-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: var(--scrim);
+}
+
+.memo-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 8;
+  padding: 22px 16px 16px;
+  border-radius: 32px;
+}
+
+.memo-sheet-title {
+  margin: 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.memo-sheet-body {
+  margin: 6px 8px 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.memo-sheet-acts {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memo-sheet-btn {
+  height: 50px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--w14);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.memo-sheet-btn[data-tone="danger"] {
+  background: var(--danger-fill);
+  color: var(--danger);
+}
+
+@keyframes memo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes memo-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}

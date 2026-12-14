@@ -1,0 +1,48 @@
+/* 빈 화면 (E3). 화면 맨 위에서 230px 쯤. 앱 목록 상자는 상태줄(54px) 아래서 시작하므로 176px */
+.empty-state {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: var(--empty-top, 176px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.empty-state-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--w14);
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state-text {
+  margin: 18px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  word-break: keep-all;
+}
+
+.empty-state-action {
+  margin-top: 22px;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}

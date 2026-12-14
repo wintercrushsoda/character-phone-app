@@ -1,0 +1,43 @@
+# 새 버전 받기
+# GitHub의 내 저장소 → Actions → "새 버전 받기" → Run workflow 를 누르면
+# 원본 저장소의 최신 버전을 받아 와 이 저장소에 올린다. 올라가면 Cloudflare가 저절로 다시 배포한다.
+# 폰·대화·사진은 Cloudflare 저장소에 있어서 그대로 남는다.
+name: 새 버전 받기
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM: wintercrushsoda/character-phone-app
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 최신 버전 받아 오기
+        run: |
+          set -euo pipefail
+          # 지금 Worker 이름(설치할 때 정한 이름)을 기억해 둔다
+          NAME=$(grep -m1 -oE '"name": *"[^"]+"' wrangler.jsonc | sed -E 's/.*"([^"]+)"$/\1/')
+          mkdir -p "$RUNNER_TEMP/up"
+          curl -fsSL "https://codeload.github.com/$UPSTREAM/tar.gz/refs/heads/main" \
+            | tar xz -C "$RUNNER_TEMP/up" --strip-components=1
+          # .github 은 건드리지 않는다 (자동 작업 파일은 이 방법으로 바꿀 수 없다)
+          rsync -a --delete --exclude .git --exclude .github "$RUNNER_TEMP/up/" ./
+          # Worker 이름을 되돌려 놓는다. 이름이 바뀌면 새 Worker가 생겨 데이터가 안 보인다.
+          sed -i -E "0,/\"name\": *\"[^\"]+\"/s//\"name\": \"$NAME\"/" wrangler.jsonc
+      - name: 바뀐 것이 있으면 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "이미 최신 버전이에요."
+          else
+            git commit -m "새 버전 받기"
+            git push
+          fi

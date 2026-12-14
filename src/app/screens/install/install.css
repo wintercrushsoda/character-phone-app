@@ -1,0 +1,779 @@
+/*
+ * 설치 안내 (시안 E0·E3·E6). 첫 설정 틀(.st, .st-glass, .st-primary …)은 screens/settings를 그대로 쓴다.
+ * 색은 theme 변수만 쓴다. 폰 하나 설치(E6)는 그 폰의 색(--p-*)을 바탕에 깐다.
+ */
+
+/* ── 공통 조각 ── */
+.in-pill {
+  height: 36px;
+  flex: none;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--text-strong);
+  font: 600 14px / 1 var(--font);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.in-pill--sm {
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.in-solid {
+  height: 36px;
+  flex: none;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: 600 14px / 1 var(--font);
+}
+
+.in-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wait);
+}
+
+.in-dim {
+  color: var(--text-2);
+}
+
+.in-done {
+  height: 36px;
+  padding: 0 12px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.in-done--plain {
+  padding: 0 6px 0 0;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-strong);
+}
+
+.in-done--plain svg {
+  color: var(--ok);
+}
+
+.in-spin {
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--w25);
+  border-top-color: var(--text-strong);
+  animation: in-spin 0.9s linear infinite;
+}
+
+@keyframes in-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.in-busy {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-busy-text {
+  padding-right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.in-num {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-num--strong {
+  background: var(--w16);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.in-row-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 13px;
+  background: var(--fill);
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-row-icon--sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+}
+
+.in-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.in-row-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.in-row-sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.in-row-value {
+  padding-right: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* ── E3 첫 설정 3단계 ── */
+.in-preview {
+  margin-top: 24px;
+  height: 132px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--w14) 0%, var(--w05) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.in-preview-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.in-preview-app--dim {
+  font-weight: 400;
+  opacity: 0.45;
+}
+
+.in-preview-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: var(--w22);
+}
+
+.in-preview-icon--me {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  /* 실제 "내 폰" 아이콘과 같은 바탕 (core/install MANAGER_BG) */
+  background: var(--bg);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--w14),
+    0 6px 16px var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-preview-cap {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.in-rows {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.in-row {
+  padding: 16px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.in-actions {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.in-alert {
+  margin: 8px -8px 0;
+  padding: 12px 8px 12px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.in-alert-text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.in-steps {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.in-step {
+  padding: 14px 16px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.in-step-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.in-step-text b {
+  font-weight: 600;
+}
+
+/* 단계마다 오른쪽의 작은 화면 그림 */
+.in-shot {
+  width: 96px;
+  height: 44px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--w12);
+  color: var(--text-strong);
+  display: flex;
+  align-items: center;
+}
+
+.in-shot--share {
+  padding: 0 6px;
+  justify-content: space-around;
+}
+
+.in-shot-bar {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--w30);
+}
+
+.in-shot-share {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--w22);
+  box-shadow: 0 0 0 2px var(--text-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-shot--menu {
+  padding: 0 8px;
+  gap: 4px;
+  white-space: nowrap;
+  justify-content: space-between;
+  box-shadow: inset 0 0 0 2px var(--text-strong);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.in-shot--add {
+  padding: 0 10px;
+  justify-content: flex-end;
+}
+
+.in-shot--add span {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 2px var(--text-strong);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+.in-note {
+  margin: 16px 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+
+.in-note svg {
+  flex: none;
+}
+
+/* ── E6 폰 하나 설치: 그 폰의 색 ── */
+.in-phone {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.in-phone-bg {
+  position: absolute;
+  inset: -80px;
+  background: var(--p-bg);
+  filter: blur(56px);
+}
+
+.in-phone-blob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.in-phone-blob--1 {
+  width: max(351px, 40vmax);
+  height: max(351px, 40vmax);
+  top: 20px;
+  right: -50px;
+  background: var(--p-c1);
+}
+
+.in-phone-blob--2 {
+  width: max(312px, 36vmax);
+  height: max(312px, 36vmax);
+  bottom: 80px;
+  left: -40px;
+  background: var(--p-c2);
+}
+
+.in-phone-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+}
+
+.in-phone-inner {
+  width: min(100%, 440px);
+  min-height: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  word-break: keep-all;
+  display: flex;
+  flex-direction: column;
+}
+
+.in-phone-head {
+  height: 54px;
+  margin-left: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.in-phone-head-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.in-phone-head-gap {
+  width: 40px;
+}
+
+.in-phone-text {
+  padding: 12px 12px 0;
+}
+
+.in-phone-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.in-phone-lead {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-2);
+}
+
+/* 홈 화면 미리 보기: 폰마다 아이콘이 따로 */
+.in-home {
+  margin-top: 20px;
+  padding: 18px 12px 14px;
+  border-radius: 24px;
+  background: var(--w14);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.in-home-app {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.in-home-icon {
+  width: 58px;
+  height: 58px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-home-icon--glass {
+  background: var(--w20);
+  color: var(--text-strong);
+}
+
+.in-home-icon--me {
+  border: 1.5px dashed var(--p-soft);
+  color: var(--p-soft);
+  opacity: 0.7;
+}
+
+.in-home-icon--me[data-ready="true"] {
+  border: 0;
+  opacity: 1;
+  background: var(--p-c1);
+  box-shadow:
+    0 0 0 2px var(--p-soft),
+    0 6px 18px var(--shadow);
+}
+
+.in-pop {
+  animation: in-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+
+@keyframes in-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.in-home-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.86;
+}
+
+.in-home-name--me {
+  font-weight: 600;
+  color: var(--text-strong);
+  opacity: 1;
+}
+
+.in-card {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.in-card--steps {
+  margin-top: 12px;
+}
+
+.in-line {
+  height: 60px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-strong);
+}
+
+.in-line + .in-line {
+  border-top: 1px solid var(--w10);
+}
+
+.in-line--tall {
+  height: 72px;
+  padding: 0 12px 0 16px;
+}
+
+.in-line-text {
+  flex: 1;
+  font-size: 15px;
+}
+
+.in-state {
+  padding-right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.in-state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wait);
+}
+
+.in-state-dot[data-on="true"] {
+  background: var(--ok);
+}
+
+.in-ios-note {
+  margin-top: 16px;
+  padding: 14px 10px 14px 16px;
+  border-radius: 20px;
+  background: var(--w12);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.in-ios-note > span {
+  flex: 1;
+  opacity: 0.86;
+}
+
+.in-phone-note {
+  margin: 12px 16px 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+
+.in-phone-actions {
+  margin-top: auto;
+  padding: 28px 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── E0 PC: 폰으로 옮기는 QR ── */
+.in-pc {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.in-pc-body {
+  position: relative;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 40px 120px;
+  word-break: keep-all;
+}
+
+.in-pc-text {
+  width: min(460px, 100%);
+}
+
+.in-pc-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.in-pc-lead {
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--text-2);
+}
+
+.in-pc-steps {
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.in-pc-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 17px;
+}
+
+.in-pc-num {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--round);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.in-pc-wait {
+  margin: 40px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.in-pc-here {
+  margin: 14px 0 0 -12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text-3);
+  font: 500 14px / 1.4 var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.in-pc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.in-pc-qr {
+  padding: 30px;
+  border-radius: 40px;
+  /* QR은 흰 바탕이어야 카메라가 읽는다: 테마와 상관없이 밝은 글자색 쪽 값을 쓴다 */
+  background: var(--seg-on);
+  box-shadow: 0 28px 70px var(--shadow);
+  display: flex;
+}
+
+.in-pc-qr path {
+  fill: var(--seg-on-ink);
+}
+
+.in-pc-address {
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 6px 0 18px;
+  border-radius: 24px;
+  background: var(--dock);
+  box-shadow: var(--dock-shadow);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.in-pc-address-label {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.in-pc-address-url {
+  font-size: 14px;
+  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (hover: hover) {
+  .in-pill:hover {
+    background: var(--w28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in-spin,
+  .in-pop {
+    animation: none;
+  }
+}

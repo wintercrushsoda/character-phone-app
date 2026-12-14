@@ -1,0 +1,254 @@
+/* 달력 (cal). 시안 X3: 큰 달 제목 + 위젯 재질 달력 카드 + 고른 날 카드 */
+
+.cal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  color: var(--text);
+  background: var(--app-veil);
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-body {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 36px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.cal-head {
+  padding: 8px 16px 0 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.cal-titles {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.cal-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.cal-sum {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.cal-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.cal-arrow {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cal-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cal-card {
+  margin: 16px 16px 0;
+  padding: 12px 8px 10px;
+  border-radius: 24px;
+}
+
+.cal-week,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-week {
+  padding-bottom: 6px;
+}
+
+.cal-wd {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.cal-wd[data-sun] {
+  color: var(--danger);
+}
+
+.cal-grid {
+  row-gap: 2px;
+}
+
+.cal-day {
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.cal-day[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--text-strong);
+}
+
+.cal-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-day[data-sun] .cal-num {
+  color: var(--danger);
+}
+
+.cal-day[data-future] .cal-num {
+  color: var(--text-3);
+}
+
+.cal-day[data-today] .cal-num {
+  background: var(--p-soft);
+  color: color-mix(in srgb, var(--p-bg) 65%, #000);
+  font-weight: 700;
+}
+
+.cal-cnt {
+  height: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 11px;
+  color: rgba(255, 246, 249, 0.85);
+}
+
+.cal-hint {
+  margin: 10px 32px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.cal-pick {
+  margin: 14px 16px 0;
+  padding: 16px 18px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: cal-rise 260ms var(--ease) backwards;
+}
+
+.cal-pick-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cal-pick-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.cal-pick-total {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.cal-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cal-room {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.cal-room-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-bar {
+  width: 90px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--w14);
+  overflow: hidden;
+}
+
+.cal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--p-soft);
+}
+
+.cal-room-n {
+  width: 28px;
+  text-align: right;
+  color: var(--text-strong);
+}
+
+.cal-open {
+  height: 46px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cal-none {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+@keyframes cal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

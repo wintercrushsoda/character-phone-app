@@ -1,0 +1,643 @@
+/* 꾸미기 · 배경 (P-07, 시안 K1 모바일 · K2 PC) */
+.wpe {
+  background: var(--bg);
+}
+
+/* 바깥: 고른 배경을 크게 흐려 깔고, 덮개로 글자 대비를 지킨다 */
+.wpe-outer {
+  position: absolute;
+  inset: -120px;
+  background:
+    radial-gradient(circle at 92% 12%, var(--p-c1) 0%, transparent 52%),
+    radial-gradient(circle at 0% 82%, var(--p-c2) 0%, transparent 55%), var(--p-bg);
+  filter: blur(var(--stage-blur, 40px));
+  transition:
+    filter 300ms ease,
+    background 400ms ease;
+}
+
+.wpe[data-kind="grad"] .wpe-outer {
+  background: linear-gradient(165deg, var(--p-c1) 0%, var(--p-bg) 55%, var(--p-c2) 100%);
+}
+
+.wpe[data-kind="solid"] .wpe-outer {
+  background: var(--p-bg);
+}
+
+.wpe-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+}
+
+.wpe-panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wpe-stage {
+  display: none;
+}
+
+/* 미리 보기 둘: 적용 대상은 흰 테두리 */
+.wpe-previews {
+  padding-top: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.wpe-mini-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wpe-mini {
+  position: relative;
+  width: 132px;
+  height: 286px;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0 transparent,
+    0 16px 40px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 200ms ease;
+}
+
+.wpe-mini[data-on="true"] {
+  box-shadow:
+    0 0 0 2px var(--text-strong),
+    0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.wpe-mini-caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.wpe-mini-lock,
+.wpe-mini-home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wpe-mini-date {
+  margin-top: 26px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.wpe-mini-time {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text-strong);
+}
+
+.wpe-mini-card {
+  margin-top: auto;
+  margin-bottom: 18px;
+  width: 108px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--w20);
+}
+
+.wpe-mini-widgets {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, 50px);
+  gap: 8px;
+}
+
+.wpe-mini-widgets span {
+  height: 50px;
+  border-radius: 12px;
+  background: var(--w22);
+}
+
+.wpe-mini-icons {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 6px;
+}
+
+.wpe-mini-icons span {
+  height: 22px;
+  border-radius: 7px;
+  background: var(--w22);
+}
+
+.wpe-mini-dock {
+  margin-top: auto;
+  margin-bottom: 10px;
+  width: 114px;
+  height: 34px;
+  border-radius: 14px;
+  background: var(--w16);
+}
+
+/* 작은 칸에서는 물방울을 그러데이션 원으로 줄여 그린다 (시안과 같은 모양) */
+.wpe-mini .wallpaper[data-kind="blob"],
+.wpe-wall .wallpaper[data-kind="blob"] {
+  background:
+    radial-gradient(circle at 92% 12%, var(--p-c1) 0%, transparent 52%),
+    radial-gradient(circle at 0% 82%, var(--p-c2) 0%, transparent 55%), var(--p-bg);
+}
+
+.wpe-mini .wallpaper-blob,
+.wpe-wall .wallpaper-blob {
+  display: none;
+}
+
+.wpe-gap {
+  margin-top: 18px;
+}
+
+.wpe-head {
+  margin: 26px 4px 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wpe-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.wpe-label--block {
+  display: block;
+  margin: 0 4px 8px;
+}
+
+.wpe-picked {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 옆으로 넘기는 배경 칸 70×124 */
+.wpe-walls {
+  margin: 12px -24px 0;
+  padding: 4px 24px 6px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wpe-walls::-webkit-scrollbar {
+  display: none;
+}
+
+.wpe-wall {
+  position: relative;
+  flex: none;
+  width: 70px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--w18);
+  cursor: pointer;
+}
+
+/* 테두리는 그림 위에 얹는다 */
+.wpe-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--w18);
+  transition: box-shadow 150ms ease;
+}
+
+.wpe-wall[aria-selected="true"]::after {
+  box-shadow: inset 0 0 0 2px var(--text-strong);
+}
+
+.wpe-check {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #16161b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 바깥 배경 카드 */
+.wpe-card {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.wpe-mode {
+  width: 100%;
+  height: 52px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-size: 16px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.wpe-mode + .wpe-mode {
+  border-top: 1px solid var(--line);
+}
+
+.wpe-mode > span:first-child {
+  flex: 1;
+}
+
+.wpe-radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--w35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wpe-radio[data-on="true"] {
+  border-color: var(--text-strong);
+}
+
+.wpe-radio[data-on="true"]::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-strong);
+}
+
+.wpe-dots {
+  padding: 2px 18px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wpe-dot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--w18);
+  cursor: pointer;
+}
+
+.wpe-dot[data-on="true"] {
+  overflow: visible;
+  box-shadow:
+    0 0 0 2px var(--ring-gap, #1b1a20),
+    0 0 0 4px var(--text-strong);
+}
+
+.wpe-dot .wallpaper {
+  border-radius: 50%;
+}
+
+.wpe-blur {
+  display: block;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.wpe-blur-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.wpe-blur-head .num {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.wpe-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 8px 0 0;
+  background: transparent;
+}
+
+.wpe-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--w22);
+}
+
+.wpe-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.wpe-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--w22);
+}
+
+.wpe-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* PC (시안 K2): 가운데 큰 잠금화면, 오른쪽 412px 어두운 유리 창 */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .wpe {
+    flex-direction: row;
+  }
+
+  .wpe-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .wpe-stage-name {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+  }
+
+  .wpe-stage-hint {
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .wpe-panel {
+    flex: none;
+    width: 412px;
+    margin: 24px 24px 24px 0;
+    border-radius: 32px;
+    overflow: hidden;
+    background: var(--sheet);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+  }
+
+  .wpe-panel .pf-head {
+    height: 64px;
+    padding-top: 8px;
+  }
+
+  /* 큰 폰은 작은 미리 보기를 그대로 키운다 (312×675) */
+  .wpe-mini[data-big] {
+    width: 132px;
+    height: 286px;
+    margin: 194px 90px;
+    transform: scale(2.3636);
+    border-radius: 19.5px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wpe-outer,
+  .wpe-mini,
+  .wpe-wall::after {
+    transition: none;
+  }
+}
+
+/* ── 내 사진 (시안 K3) ── */
+.wpe-outer > .wallpaper {
+  inset: 120px;
+}
+
+.wpe-photo-add {
+  position: relative;
+  flex: none;
+  width: 70px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.wpe-photo-plus {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wpe-wall-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wpe-refit {
+  width: 100%;
+  height: 44px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 맞추기 칸: 폰 화면 모양. 사진은 칸 밖으로도 보이지만 둘레 그림자가 어둡게 가린다 */
+.wcrop-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.wcrop-img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+
+.wcrop-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 0 999px rgba(11, 11, 14, 0.66);
+}
+
+.wcrop-lock,
+.wcrop-home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.9;
+}
+
+.wcrop-date {
+  margin-top: 9%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.wcrop-time {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text-strong);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.wcrop-icons {
+  margin-top: 9%;
+  display: grid;
+  grid-template-columns: repeat(4, 15%);
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.wcrop-icon {
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.wcrop-dock {
+  margin-top: auto;
+  margin-bottom: 4%;
+  width: 90%;
+  height: 11%;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ── 배경 한 줄 · 바깥 배경 사진 (시안 K4) ── */
+.wpe-walls {
+  align-items: center;
+}
+
+/* 내 사진과 기본 배경 사이 선 */
+.wpe-split {
+  width: 1px;
+  height: 92px;
+  flex: none;
+  margin: 0 2px;
+  background: var(--w18);
+}
+
+.wpe-split--small {
+  height: 36px;
+  align-self: center;
+}
+
+.wpe-photo-plus--small {
+  width: 28px;
+  height: 28px;
+}
+
+.wpe-dot--add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--w14);
+}
+
+.wpe-dot--photo {
+  border-radius: 12px;
+}
+
+.wpe-dot--photo .wpe-wall-img {
+  border-radius: inherit;
+}
+
+/* 사진이 늘어나도 한 줄로 옆으로 넘겨 본다 */
+.wpe-card .wpe-dots {
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow-x: auto;
+  padding-top: 6px;
+  scrollbar-width: none;
+}
+
+.wpe-card .wpe-dots::-webkit-scrollbar {
+  display: none;
+}
+
+.wpe-dots > * {
+  flex: none;
+}

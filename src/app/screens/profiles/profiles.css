@@ -1,0 +1,2087 @@
+/*
+ * 캐릭터·나·페어 화면 (시안 H1~H3). 폰 밖 화면이라 특정 폰 색이 아닌 무채색 배경.
+ * 넓은 화면에서도 가운데 폭 440px 한 줄로 둔다.
+ */
+.pf {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.pf-bg {
+  position: absolute;
+  inset: -80px;
+  background: #26232c;
+  filter: blur(56px);
+}
+
+.pf-blob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.pf-blob--1 {
+  width: max(351px, 40vmax);
+  height: max(351px, 40vmax);
+  top: 40px;
+  right: -40px;
+  background: #4a4452;
+}
+
+.pf-blob--2 {
+  width: max(312px, 36vmax);
+  height: max(312px, 36vmax);
+  bottom: 60px;
+  left: -40px;
+  background: #141218;
+}
+
+.pf-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 12, 0.45);
+}
+
+/* 머리: 뒤로 · 제목 · 주 행동 */
+.pf-head {
+  position: relative;
+  flex: none;
+  width: min(100%, 440px);
+  margin: 0 auto;
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 16px 0 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.pf-back {
+  justify-self: start;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-strong);
+}
+
+.pf-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pf-head-end {
+  justify-self: end;
+}
+
+.pf-save {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--w14);
+  color: var(--text-3);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    transform 120ms ease-out;
+}
+
+.pf-save[data-on="true"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+
+.pf-press {
+  transition: transform 120ms ease-out;
+  cursor: pointer;
+}
+
+.pf-save[data-on="true"]:active,
+.pf-press:active {
+  transform: scale(0.97);
+}
+
+.pf-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.pf-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-inner {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  padding: 0 24px calc(48px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 큰 사진 + 사진기 단추 */
+.pf-photo-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.pf-photo {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 34px;
+}
+
+.pf-photo-empty {
+  width: 104px;
+  height: 104px;
+  border-radius: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+}
+
+.pf-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  box-shadow: 0 0 0 3px var(--ring-gap, #1b1a20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-badge--small {
+  right: -5px;
+  bottom: -5px;
+  width: 28px;
+  height: 28px;
+}
+
+/* 입력 칸: 유리 위젯 재질. 초점이 오면 칸 전체에 밝은 테두리 */
+.pf-box {
+  border-radius: 18px;
+  transition: box-shadow 150ms ease-out;
+}
+
+.pf-box:focus-within {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 246, 249, 0.55);
+}
+
+.pf-field {
+  display: block;
+  padding: 10px 18px;
+}
+
+.pf-field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.pf-field input {
+  width: 100%;
+  height: 26px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font: 400 16px var(--font);
+}
+
+.pf-field--name input {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pf-box ::placeholder {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.pf-area {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text-strong);
+  font: 400 15px / 23px var(--font);
+  scrollbar-width: none;
+}
+
+.pf-warn {
+  margin: 8px 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--wait);
+  animation: pf-pop 200ms var(--ease) backwards;
+}
+
+.pf-warn::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wait);
+}
+
+.pf-section {
+  margin-top: 24px;
+}
+
+.pf-section--far {
+  margin-top: 32px;
+}
+
+.pf-section-head {
+  margin: 0 0 8px 4px;
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pf-section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.pf-count {
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.pf-hint {
+  margin: 8px 4px 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-3);
+  word-break: keep-all;
+}
+
+/* 고르기 (끔·가끔·보통·자주 / 글·말풍선) */
+.pf-seg {
+  height: 44px;
+  padding: 4px;
+  border-radius: 22px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.pf-seg button {
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+.pf-seg button[aria-checked="true"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.pf-seg--small {
+  height: 30px;
+  padding: 3px;
+  border-radius: 15px;
+  background: var(--w16);
+  grid-auto-columns: auto;
+}
+
+.pf-seg--small button {
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+/* 말투 예시를 말풍선으로: 이 캐릭터 폰 색 위에, 메신저와 같은 말풍선 값으로 */
+.pf-stage {
+  min-height: 128px;
+  padding: 14px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--p-bg) 55%, transparent),
+    color-mix(in srgb, var(--p-c2) 55%, transparent)
+  );
+  animation: pf-fade 200ms ease-out backwards;
+}
+
+.pf-bubble {
+  max-width: var(--chat-bubble-max);
+  padding: 9px 14px;
+  border-radius: var(--chat-radius-tight) var(--chat-radius) var(--chat-radius)
+    var(--chat-radius-tight);
+  background: var(--chat-other-bg);
+  color: var(--chat-other-ink);
+  font-size: var(--chat-font-size);
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.pf-bubble:first-child {
+  border-top-left-radius: var(--chat-radius);
+}
+
+.pf-stage-empty {
+  margin: auto;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* 유리 카드 안의 줄 목록 */
+.pf-card {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 14px 0 16px;
+  text-decoration: none;
+  color: var(--text);
+  transition: background-color 150ms ease;
+}
+
+.pf-row + .pf-row {
+  border-top: 1px solid var(--line);
+}
+
+.pf-row--big {
+  min-height: 68px;
+}
+
+@media (hover: hover) {
+  .pf-row:hover {
+    background: var(--w06);
+  }
+}
+
+.pf-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pf-row-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pf-row--big .pf-row-name {
+  font-size: 16px;
+}
+
+.pf-row-sub {
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-row--big .pf-row-sub {
+  font-size: 13px;
+}
+
+.pf-row-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.pf-empty {
+  margin: 0;
+  padding: 22px 18px;
+  font-size: 14px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* 페어 줄의 겹친 사진 두 장 */
+.pf-stack {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 36px;
+}
+
+.pf-stack > :nth-child(2) {
+  position: absolute;
+  left: 26px;
+  top: 4px;
+  box-shadow: 0 0 0 2px var(--ring-gap, #2a2830);
+}
+
+.pf-danger-wrap {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.pf-danger {
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .pf-danger:hover {
+    background: var(--w10);
+  }
+}
+
+/* 페어 머리: 캐릭터 × 나 */
+.pf-hero {
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pf-duo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-3);
+}
+
+.pf-duo-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 28px;
+}
+
+.pf-hero-title {
+  margin: 14px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.pf-hero-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* 방해 금지 시간 */
+.pf-quiet {
+  margin-top: 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: opacity 200ms ease;
+}
+
+.pf-quiet[data-off="true"] {
+  opacity: 0.4;
+}
+
+/* 행동 묘사 (C-14, 시안 H3) */
+.pf-acts {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.pf-acts-preview {
+  margin: 0 10px 10px;
+  padding: 12px;
+  border-radius: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.pf-acts-bubble {
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 6px 18px 18px 18px;
+  background: var(--w20);
+  color: #fff6f9;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.pf-acts-act {
+  font-style: italic;
+  color: rgba(255, 246, 249, 0.6);
+  animation: pf-acts-pop 200ms var(--ease) both;
+}
+
+@keyframes pf-acts-pop {
+  from {
+    opacity: 0;
+  }
+}
+
+.pf-switch-row {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: 400 16px var(--font);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pf-switch-row:disabled {
+  cursor: default;
+}
+
+.pf-switch-row > span:first-of-type {
+  flex: 1;
+}
+
+.pf-switch {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--w22);
+  transition: background-color 200ms ease;
+}
+
+.pf-switch[data-on="true"] {
+  background: var(--ok);
+}
+
+.pf-switch::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--text-strong);
+  transition: transform 220ms var(--ease);
+}
+
+.pf-switch[data-on="true"]::before {
+  transform: translateX(20px);
+}
+
+.pf-hours {
+  padding: 0 18px 14px 50px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+  animation: pf-pop 200ms var(--ease) backwards;
+}
+
+.pf-hour {
+  appearance: none;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--w18);
+  color: var(--text-strong);
+  font: 600 14px var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pf-hour option {
+  background: var(--option-bg, #1e1e24);
+  color: var(--text);
+}
+
+/* 기념일: 줄 전체가 날짜 고르기 (안 보이는 날짜 칸을 위에 덮는다) */
+.pf-date {
+  position: relative;
+  height: 56px;
+  padding: 0 14px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pf-date > span:first-child {
+  flex: 1;
+  font-size: 16px;
+}
+
+.pf-date-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.pf-date-value b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pf-date-value small {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.pf-date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+/* 칸 안의 입력은 테두리 대신 칸 전체(.pf-box:focus-within)로 초점을 보여 준다 */
+.pf-box input:focus-visible,
+.pf-box textarea:focus-visible {
+  outline: none;
+}
+
+/* 아래에서 올라오는 확인 서랍 */
+.pf-sheet-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--scrim);
+}
+
+.pf-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  width: min(100% - 16px, 424px);
+  padding: 22px 16px 16px;
+  border-radius: 32px;
+  transform: translateX(-50%);
+}
+
+.pf-sheet-title {
+  margin: 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.pf-sheet-body {
+  margin: 6px 8px 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.pf-sheet-actions {
+  margin-top: 18px;
+  max-height: 52vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pf-sheet-btn {
+  flex: none;
+  height: 50px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--w14);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pf-sheet-btn[data-tone="main"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.pf-sheet-btn[data-tone="danger"] {
+  background: var(--danger-fill);
+  color: var(--danger);
+}
+
+.pf-missing {
+  margin: 80px 0 0;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.pf-missing a {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--text-strong);
+}
+
+@keyframes pf-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 목록 머리의 새로 만들기 (화면의 주 행동이라 흰 동그라미) */
+.pf-add {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 폰 하나에 대한 화면은 그 폰의 배경 색 (시안 J1·J3) */
+.pf[data-tint="phone"] .pf-bg {
+  background: var(--p-bg);
+  transition: background-color 400ms ease;
+}
+
+.pf[data-tint="phone"] .pf-blob--1 {
+  top: 20px;
+  right: -50px;
+  background: var(--p-c1);
+  transition: background-color 400ms ease;
+}
+
+.pf[data-tint="phone"] .pf-blob--2 {
+  bottom: 80px;
+  background: var(--p-c2);
+  transition: background-color 400ms ease;
+}
+
+.pf[data-tint="phone"] .pf-veil {
+  background: var(--veil);
+}
+
+/* 밝음 (T7): 무채색 화면은 밝은 바탕, 폰 색 화면은 폰 색 위에 밝은 덮개 */
+:root[data-theme="light"] .pf:not([data-tint="phone"]) .pf-bg {
+  background: var(--bg);
+}
+
+:root[data-theme="light"] .pf:not([data-tint="phone"]) .pf-blob,
+:root[data-theme="light"] .pf:not([data-tint="phone"]) .pf-veil {
+  display: none;
+}
+
+/* 페어 사진 두 장 (캐릭터 위에 나) */
+.pf-pair {
+  position: relative;
+  flex: none;
+}
+
+.pf-pair > :nth-child(2) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2.5px var(--ring-gap, #2a2830);
+}
+
+/* 사진이 있는 줄을 고르는 서랍 */
+.pf-sheet--list {
+  padding: 22px 12px 12px;
+}
+
+.pf-pick {
+  margin-top: 12px;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-pick-row {
+  flex: none;
+  min-height: 64px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.pf-pick-row[data-on="true"] {
+  background: var(--w10);
+}
+
+@media (hover: hover) {
+  .pf-pick-row:hover {
+    background: var(--w06);
+  }
+}
+
+.pf-pick-row .pf-row-name {
+  font-size: 16px;
+  color: var(--text-strong);
+}
+
+.pf-pick-row .pf-row-sub {
+  font-size: 13px;
+}
+
+.pf-pick-row--extra {
+  min-height: 56px;
+  margin-top: 4px;
+}
+
+.pf-pick-new {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--w14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-pick-add {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--w14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-sheet-actions--tight {
+  margin-top: 12px;
+}
+
+/* 폰의 페어 (시안 J1) */
+.pf-toggle {
+  height: 36px;
+  min-width: 64px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--w18);
+  color: var(--text);
+  font: 600 15px var(--font);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+.pf-toggle[aria-pressed="true"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.pf-card--pairs {
+  margin: 18px -8px 0;
+}
+
+.pf-row--pair {
+  min-height: 72px;
+  gap: 14px;
+}
+
+.pf-row--editing {
+  min-height: 72px;
+  padding: 0 8px 0 10px;
+  gap: 10px;
+  animation: pf-slide 220ms var(--ease) backwards;
+}
+
+.pf-lock-badge {
+  margin-left: 8px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--p-soft) 18%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: 1px;
+}
+
+.pf-icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    opacity 150ms ease;
+}
+
+.pf-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .pf-icon-btn:not(:disabled):hover {
+    background: var(--w12);
+  }
+}
+
+.pf-minus {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-minus::before {
+  content: "";
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+  background: #2a1216;
+}
+
+.pf-empty-title {
+  margin: 0;
+  padding: 28px 24px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: center;
+}
+
+.pf-empty-body {
+  margin: 6px 0 0;
+  padding: 0 24px 28px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.pf-fab-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pf-fab {
+  pointer-events: auto;
+  height: 52px;
+  padding: 0 24px 0 20px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: 600 16px var(--font);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  animation: pf-fade 200ms ease-out backwards;
+}
+
+.pf-bottom-space {
+  height: 120px;
+}
+
+@keyframes pf-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* 어느 폰에 담기는지 (시안 J2) */
+.pf-chip {
+  margin-top: 12px;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border-radius: 14px;
+  background: var(--w14);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pf-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--p-soft);
+  box-shadow: 0 0 0 2px var(--p-bg);
+}
+
+.pf-notice {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--w12);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: pf-pop 200ms var(--ease) backwards;
+}
+
+.pf-notice > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--wait);
+}
+
+.pf-notice-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 21px;
+  word-break: keep-all;
+}
+
+.pf-small-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--w18);
+  color: var(--text-strong);
+  font: 600 13px var(--font);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .pf-small-btn:hover {
+    background: var(--w28);
+  }
+}
+
+.pf-later {
+  margin-top: 28px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--w08);
+}
+
+.pf-later h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.pf-later ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.pf-later li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pf-later li span:last-child {
+  color: var(--text-3);
+  text-align: right;
+}
+
+.pf-done-mark {
+  margin: 0 auto 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(123, 224, 160, 0.16);
+  color: var(--ok);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 새 폰 (시안 J3): 잠금화면을 줄인 미리 보기 */
+.pf-mini {
+  position: relative;
+  width: 150px;
+  height: 324px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--p-bg);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+  transition: background-color 400ms ease;
+}
+
+.pf-mini-blobs {
+  position: absolute;
+  inset: -30px;
+  filter: blur(22px);
+}
+
+.pf-mini-blobs span {
+  position: absolute;
+  border-radius: 50%;
+  transition: background-color 400ms ease;
+}
+
+.pf-mini-blobs span:first-child {
+  width: 130px;
+  height: 130px;
+  top: 20px;
+  right: -10px;
+  background: var(--p-c1);
+}
+
+.pf-mini-blobs span:last-child {
+  width: 120px;
+  height: 120px;
+  bottom: 40px;
+  left: -10px;
+  background: var(--p-c2);
+}
+
+.pf-mini-status {
+  position: relative;
+  padding: 10px 14px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pf-mini-status span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pf-mini-clock {
+  position: relative;
+  margin-top: 26px;
+  text-align: center;
+}
+
+.pf-mini-clock small {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pf-mini-clock b {
+  display: block;
+  margin-top: 1px;
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--text-strong);
+}
+
+.pf-mini-widget {
+  position: relative;
+  margin: 18px 12px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--w20);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pf-mini-widget small {
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--accent);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pf-mini-widget b {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.pf-mini-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 48px;
+  height: 3px;
+  margin-left: -24px;
+  border-radius: 2px;
+  background: rgba(255, 246, 249, 0.8);
+}
+
+.pf-hero-title--phone {
+  margin-top: 16px;
+}
+
+.pf-pick-line {
+  width: 100%;
+  min-height: 60px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.pf-pick-line + .pf-pick-line {
+  border-top: 1px solid var(--line);
+}
+
+@media (hover: hover) {
+  .pf-pick-line:hover {
+    background: var(--w06);
+  }
+}
+
+.pf-pick-line > span:nth-child(2) {
+  flex: 1;
+  font-size: 16px;
+}
+
+.pf-pick-line b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pf-pick-line b[data-empty="true"] {
+  color: var(--text-3);
+}
+
+.pf-empty-face {
+  flex: none;
+  border-radius: 12px;
+  background: var(--w14);
+  box-shadow: inset 0 0 0 1.5px var(--w28);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 44px);
+  justify-content: space-between;
+}
+
+.pf-swatch {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--p-c1), var(--p-bg) 70%);
+  box-shadow: inset 0 0 0 1px var(--w18);
+  cursor: pointer;
+  transition:
+    box-shadow 200ms ease-out,
+    transform 120ms ease-out;
+}
+
+.pf-swatch::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--p-soft);
+}
+
+.pf-swatch[aria-checked="true"] {
+  box-shadow:
+    0 0 0 3px rgba(14, 14, 18, 0.6),
+    0 0 0 5px var(--text);
+}
+
+.pf-swatch:active {
+  transform: scale(0.94);
+}
+
+/* ── 프로필 사진 맞추기 (시안 H4) ── */
+.pf-crop {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  background: #0b0b0e;
+  outline: none;
+  animation: pf-fade 200ms ease-out backwards;
+}
+
+.pf-crop-col {
+  height: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pf-crop-head {
+  height: 56px;
+  margin-top: 12px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pf-crop-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pf-crop-btn {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--w14);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pf-crop-btn[data-tone="main"] {
+  padding: 0 16px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.pf-crop-btn[data-size="big"] {
+  align-self: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+}
+
+.pf-crop-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.pf-crop-stage[data-grab="true"] {
+  cursor: grabbing;
+}
+
+/* 사진을 맞추는 칸. 사진은 칸 밖으로도 보이지만 둘레 그림자가 어둡게 가린다 */
+.pf-crop-frame,
+.pf-crop-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(280px, 100% - 48px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.pf-crop-img {
+  position: absolute;
+  max-width: none;
+  translate: -50% -50%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.pf-crop-ring {
+  border-radius: 92px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 0 999px rgba(11, 11, 14, 0.62);
+  pointer-events: none;
+}
+
+.pf-crop-foot {
+  padding: 18px 28px calc(44px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pf-crop-zoom svg {
+  flex: none;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.pf-crop-hint {
+  margin: 0;
+  word-break: keep-all;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.pf-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+}
+
+.pf-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--w22);
+}
+
+.pf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.pf-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--w22);
+}
+
+.pf-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ── 이렇게 보여요: 사진이 쓰이는 자리 미리 보기 ── */
+.pf-preview {
+  margin-top: 28px;
+}
+
+.pf-preview-title {
+  display: block;
+  margin: 0 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.pf-preview-box {
+  padding: 16px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pf-preview-row[data-end="true"] {
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.pf-preview-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pf-preview-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pf-preview-where {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.pf-preview-bubble {
+  padding: 9px 14px;
+  border-radius: 6px 20px 20px 20px;
+  background: var(--w20);
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.pf-preview-pair {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 40px;
+  display: flex;
+}
+
+.pf-preview-me {
+  position: absolute;
+  left: 22px;
+  top: 0;
+  border-radius: 13px;
+}
+
+.pf-preview-hint {
+  margin: 8px 4px 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-3);
+}
+
+/* ───── E5: 목록 화면의 큰 제목 ───── */
+.pf[data-big] .pf-head {
+  height: calc(64px + env(safe-area-inset-top, 0px));
+}
+
+.pf[data-big] .pf-add {
+  width: 40px;
+  height: 40px;
+}
+
+.pf-big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pf-big-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.pf-big-count {
+  font-size: 15px;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.pf-big-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* 목록 카드: 화면 가장자리에서 16px (본문 여백 24px보다 8px 바깥) */
+.pf-list-wrap {
+  margin: 18px -8px 0;
+}
+
+.pf-list {
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--w10);
+}
+
+.pf-row--list {
+  min-height: 68px;
+  padding-right: 14px;
+}
+
+.pf-row--list .pf-row-name {
+  font-size: 16px;
+}
+
+.pf-row--list .pf-row-sub {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.pf-row--list .pf-row-end {
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pf-hint--list {
+  margin: 10px 8px 0;
+}
+
+/* 구분선은 글자가 시작하는 곳부터 (16 + 사진 44 + 12) */
+.pf-row--list + .pf-row--list {
+  position: relative;
+  border-top: 0;
+}
+
+.pf-row--list + .pf-row--list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 72px;
+  right: 0;
+  height: 0.5px;
+  background: var(--w12);
+}
+
+/* ── 프로필: 캐릭터 · 나 두 묶음 (시안 S1 B안) ── */
+.pf-group-title {
+  margin: 20px 16px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.pf-group:first-child .pf-group-title {
+  margin-top: 0;
+}
+
+.pf-row--profile {
+  width: 100%;
+  min-height: 64px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 구분선: 16 + 얼굴 40 + 12 */
+.pf-row--profile + .pf-row--profile::before {
+  left: 68px;
+}
+
+/* ── 프로필 편집 창 ── */
+.pfq {
+  position: fixed;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  width: min(100% - 16px, 424px);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  padding: 10px 16px 18px;
+  border-radius: 32px;
+  margin-left: max(-212px, -50% + 8px);
+  color: var(--text);
+}
+
+.pfq-handle {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: var(--w30, rgba(255, 255, 255, 0.3));
+}
+
+.pfq-head {
+  position: relative;
+  height: 44px;
+  margin: 4px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pfq-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pfq-done {
+  position: absolute;
+  right: 0;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pfq-tabs {
+  height: 36px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--w12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.pfq-tab {
+  min-width: 0;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.pfq-tab[aria-selected="true"] {
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+}
+
+.pfq-who {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pfq-face {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pfq-camera {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pfq-name {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--w10);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pfq-name > input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font: 600 17px var(--font);
+}
+
+.pfq-name-label {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.pfq-label {
+  margin: 18px 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.pfq-note {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  height: 120px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  outline: none;
+  resize: none;
+  background: var(--w10);
+  color: var(--text);
+  font: 400 15px / 23px var(--font);
+}
+
+.pfq-note::placeholder,
+.pfq-name input::placeholder {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.pfq-name:focus-within,
+.pfq-note:focus {
+  box-shadow: inset 0 0 0 1.5px var(--w22);
+}
+
+.pfq-row {
+  width: 100%;
+  height: 52px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--w10);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.pfq-row-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.pfq-foot {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pfq-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.pfq-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  transition: background-color 300ms ease;
+}
+
+.pfq-state[data-state="saving"] .pfq-dot,
+.pfq-state[data-state="wait"] .pfq-dot {
+  background: var(--wait);
+}
+
+.pfq-more {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+/* PC (시안 S2): 오른쪽 412px 창 (K2와 같은 자리), 가운데 목록은 왼쪽으로 비켜난다 */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .pfq {
+    left: auto;
+    right: 24px;
+    top: 24px;
+    bottom: 24px;
+    width: 412px;
+    max-height: none;
+    margin-left: 0;
+    padding-top: 18px;
+  }
+
+  .pfq-handle {
+    display: none;
+  }
+
+  .pfq-veil {
+    display: none;
+  }
+
+  .pf:has(.pfq) {
+    padding-right: 436px;
+  }
+}
+
+/* PC에서는 오른쪽에서 들어오고 나간다 (움직임 줄이기면 motion.css 의 투명도만) */
+@media (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .pfq.mo-sheet {
+    animation-name: pfq-in;
+  }
+
+  .mo-group[data-leaving] .pfq.mo-sheet {
+    animation-name: pfq-out;
+  }
+}
+
+@keyframes pfq-in {
+  from {
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+@keyframes pfq-out {
+  to {
+    transform: translateX(calc(100% + 24px));
+  }
+}

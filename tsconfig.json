@@ -1,0 +1,10 @@
+{
+  // 편집기용 묶음. 실제 검사는 npm run typecheck가 영역별로 따로 한다.
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.core.json" },
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.worker.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

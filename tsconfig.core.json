@@ -1,0 +1,9 @@
+{
+  // core: 브라우저·Cloudflare 기능 없이 순수 로직만. lib에 DOM이 없어서 document 같은 걸 쓰면 오류가 난다.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/core"]
+}

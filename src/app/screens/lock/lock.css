@@ -1,0 +1,260 @@
+.lock {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+}
+
+.lock-date {
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--p-soft);
+}
+
+/* 시계 글꼴은 폰 테마(T-06)를 따른다 */
+.lock-clock {
+  font-family: var(--clock-font, var(--font));
+  font-size: 100px;
+  font-weight: var(--clock-weight, 700);
+  line-height: 1;
+  letter-spacing: var(--clock-track, -0.035em);
+  color: var(--text-strong);
+}
+
+.lock-widgets {
+  margin-top: 14px;
+  display: flex;
+  gap: 12px;
+}
+
+.lock-widget {
+  height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lock-widget--wide {
+  width: 158px;
+  padding: 0 16px;
+  border-radius: 20px;
+}
+
+.lock-widget--round {
+  position: relative;
+  width: 68px;
+  border-radius: 50%;
+  align-items: center;
+  gap: 1px;
+}
+
+.lock-widget-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.lock-widget-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.lock-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.lock-ring circle {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.lock-round-value {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lock-notice,
+.lock-spacer {
+  margin-top: auto;
+}
+
+.lock-notice {
+  width: min(358px, calc(100% - 32px));
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.lock-notice-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 24px;
+}
+
+.lock-notice-avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--p-soft);
+  color: var(--p-bg);
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-notice-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-strong);
+}
+
+.lock-notice-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.lock-notice-name {
+  font-weight: 600;
+}
+
+.lock-notice-ago {
+  color: var(--p-soft);
+}
+
+.lock-notice-text {
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lock-notice-stack {
+  margin: -14px 12px 0;
+  height: 24px;
+  border-radius: 0 0 20px 20px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.lock-open {
+  margin-top: 22px;
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lock-homebar {
+  margin: 8px 0 10px;
+}
+
+/* 목록에서 막 들어왔을 때 (시안 M4): 시계와 알림이 조금 늦게 스프링으로 내려앉는다 */
+.frame[data-arrive] .lock-clock {
+  animation: lock-clock-settle 620ms var(--ease-spring) 120ms backwards;
+}
+
+.frame[data-arrive] .lock-notice {
+  animation: lock-notice-settle 600ms var(--ease-spring) 200ms backwards;
+}
+
+@keyframes lock-clock-settle {
+  from {
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes lock-notice-settle {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-arrive] :is(.lock-clock, .lock-notice) {
+    animation: none;
+  }
+}
+
+/* 하루 한도 알림 (I-08, 시안 F1): 캐릭터 알림 위에 "캐릭터 폰" 이름으로 */
+.lock-cap {
+  margin-top: auto;
+  margin-bottom: 8px;
+  width: min(358px, calc(100% - 32px));
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 22px;
+  text-align: left;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--text-strong);
+}
+
+.lock-cap + .lock-notice,
+.lock-cap + .lock-spacer {
+  margin-top: 0;
+}
+
+.lock-cap-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--w30);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-cap-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lock-cap-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--p-soft);
+}
+
+.lock-cap-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lock-cap-text {
+  font-size: 14px;
+  line-height: 19px;
+  word-break: keep-all;
+}

@@ -1,0 +1,186 @@
+/*
+ * 화면 넘기기 움직임 (시안 M3). 기준은 docs/DESIGN_STANDARD.md 6장.
+ * 곡선은 --ease 하나. 닫히고 사라지는 쪽은 같은 곡선에 시간만 짧게. 투명도는 최대 240ms.
+ *
+ * 쓰는 법 (앱 안):
+ * - 앞뒤 이동: 새 화면에 .mo-push (나갈 때 data-leaving), 이전 화면에 .mo-under (가려지면 data-covered="true")
+ * - 아래 창: 창에 .mo-sheet, 뒤 덮개에 .mo-scrim (닫힐 때 둘 다 data-leaving)
+ * - 닫히는 동안 화면을 남겨 두는 것은 @app/shell 의 usePresence
+ */
+:root {
+  --mo-unlock: 420ms;
+  --mo-relock: 300ms;
+  --mo-open: 420ms;
+  --mo-close: 360ms;
+  --mo-push: 380ms;
+  --mo-pop: 340ms;
+  --mo-sheet-in: 380ms;
+  --mo-sheet-out: 260ms;
+  --mo-scrim-in: 240ms;
+  --mo-scrim-out: 200ms;
+  --mo-banner-in: 420ms;
+  --mo-banner-out: 260ms;
+  --mo-fade: 240ms;
+  /* 움직임 줄이기에서 쓰는 투명도 시간 */
+  --mo-reduced: 180ms;
+
+  /*
+   * 한 단계 더 (시안 M4): 큰 덩어리(폰 들어가기·나오기·잠금 풀기)에만 쓰는 부드러운 스프링.
+   * 끝에서 약 1% 넘었다 돌아와 자리 잡는다. 넘침이 2%를 넘으면 안 된다.
+   */
+  --ease-spring: linear(
+    0,
+    0.048 5%,
+    0.16 9%,
+    0.297 14%,
+    0.438 18%,
+    0.568 23%,
+    0.681 27%,
+    0.773 32%,
+    0.846 36%,
+    0.901 41%,
+    0.941 45%,
+    0.97 50%,
+    0.988 55%,
+    1 59%,
+    1.007 64%,
+    1.01 68%,
+    1.011 73%,
+    1.009 82%,
+    1.005 91%,
+    1
+  );
+  --mo-phone-in: 560ms;
+  --mo-phone-out: 480ms;
+  --mo-unlock-spring: 520ms;
+}
+
+/* 닫히는 동안 남겨 두는 틀 (@app/shell 의 Presence). 자리 잡기에는 끼어들지 않는다 */
+.mo-group {
+  display: contents;
+}
+
+/* ───── 앞뒤 이동 ───── */
+.mo-push {
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.25);
+  animation: mo-push-in var(--mo-push) var(--ease) both;
+}
+
+.mo-push[data-leaving],
+.mo-group[data-leaving] .mo-push {
+  pointer-events: none;
+  animation: mo-push-out var(--mo-pop) var(--ease) both;
+}
+
+@keyframes mo-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes mo-push-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.mo-under {
+  transition:
+    transform var(--mo-pop) var(--ease),
+    opacity var(--mo-pop) ease;
+}
+
+/* 가려지는 이전 화면: 왼쪽으로 조금 밀리고 어두운 덮개 0.25 */
+.mo-under::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mo-pop) var(--ease);
+}
+
+/* 폰 안 화면은 배경화면이 비쳐 보여서, 가려지는 화면은 끝에 가서 투명해진다 */
+.mo-under[data-covered="true"] {
+  transform: translateX(-28%);
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--mo-push);
+}
+
+.mo-under[data-covered="true"]::after {
+  opacity: 0.25;
+  transition-duration: var(--mo-push);
+}
+
+/* ───── 아래 창 ───── */
+.mo-sheet {
+  animation: mo-sheet-in var(--mo-sheet-in) var(--ease) both;
+}
+
+.mo-sheet[data-leaving],
+.mo-group[data-leaving] .mo-sheet {
+  pointer-events: none;
+  animation: mo-sheet-out var(--mo-sheet-out) var(--ease) both;
+}
+
+@keyframes mo-sheet-in {
+  from {
+    transform: translateY(calc(100% + 20px));
+  }
+}
+
+@keyframes mo-sheet-out {
+  to {
+    transform: translateY(calc(100% + 20px));
+  }
+}
+
+.mo-scrim {
+  animation: mo-fade-in var(--mo-scrim-in) ease both;
+}
+
+.mo-scrim[data-leaving],
+.mo-group[data-leaving] .mo-scrim {
+  pointer-events: none;
+  animation: mo-fade-out var(--mo-scrim-out) ease both;
+}
+
+@keyframes mo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mo-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ───── 움직임 줄이기: 밀기·커지기를 모두 없애고 180ms 투명도만 ───── */
+@media (prefers-reduced-motion: reduce) {
+  .mo-push,
+  .mo-sheet,
+  .mo-scrim {
+    animation: mo-fade-in var(--mo-reduced) ease both;
+  }
+
+  .mo-push[data-leaving],
+  .mo-sheet[data-leaving],
+  .mo-scrim[data-leaving],
+  .mo-group[data-leaving] :is(.mo-push, .mo-sheet, .mo-scrim) {
+    animation: mo-fade-out var(--mo-reduced) ease both;
+  }
+
+  .mo-under,
+  .mo-under[data-covered="true"] {
+    transform: none;
+    transition: opacity var(--mo-reduced) ease;
+  }
+
+  .mo-under::after {
+    display: none;
+  }
+}

@@ -1,0 +1,241 @@
+.home {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+/* 4열 격자 (시안 E1): 390 폭에서 아이콘 왼쪽 끝이 36 · 121 · 207 · 292 */
+.home-grid {
+  padding: 12px 36px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 62px);
+  justify-content: space-between;
+  row-gap: 18px;
+}
+
+/* 위젯은 아이콘 두 칸 폭의 정사각형, 이름은 밑에 */
+.home-widget {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-widget-name,
+.home-app {
+  font-size: 12px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.home-photo,
+.home-today {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 24px;
+  text-align: left;
+}
+
+.home-photo {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: linear-gradient(165deg, var(--p-soft) 0%, var(--p-c1) 45%, var(--p-c2) 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.home-photo-hill {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: -6px;
+  height: 64px;
+  background: var(--p-c2);
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+}
+
+.home-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-today {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-today-week {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-soft);
+}
+
+.home-today-day {
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.home-today-label {
+  margin-top: auto;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.home-today-count {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.home-app {
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.home-icon {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--icon-radius, 16px);
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.home-icon[data-app="messenger"] {
+  background: var(--primary-bg);
+}
+
+/* 앱 아이콘으로 고른 사진 (L2): 칸을 꽉 채우고, 안 읽은 수는 그 위에 */
+.home-icon-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.home-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--badge);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-cal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  text-shadow: none;
+}
+
+.home-cal-week {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--p-soft);
+}
+
+.home-cal-day {
+  font-size: 28px;
+  font-weight: 300;
+}
+
+.home-dots {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  /* 쪽이 바뀌면 색만 200ms (시안 M3) */
+  transition: background-color 200ms ease;
+}
+
+.home-dots span[data-on] {
+  background: #fff;
+}
+
+/* 독 아이콘도 위 격자와 같은 네 세로선 */
+.home-dock {
+  margin: 17px 12px calc(12px + env(safe-area-inset-bottom));
+  height: 96px;
+  padding: 0 24px;
+  border-radius: 34px;
+  display: grid;
+  grid-template-columns: repeat(4, 62px);
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 폰 테마의 아이콘 바탕(M1): 포인트 색 바탕이면 연한 포인트 색 위에 진한 그림 */
+[data-icon-fill="accent"] .home-icon:not([data-app="messenger"]) {
+  background: var(--p-soft);
+  color: color-mix(in srgb, var(--p-bg) 65%, #000);
+}
+
+[data-icon-fill="accent"] .home-icon .home-cal-week {
+  color: inherit;
+}
+
+/* 잠금이 풀릴 때 (시안 M4): 위젯 → 아이콘 → 독 세 묶음이 살짝 아래·작은 데서 차례로 떠오른다 */
+.frame-home[data-rise] .home-widget {
+  animation: home-rise 520ms var(--ease-spring) 80ms backwards;
+}
+
+.frame-home[data-rise] .home-app {
+  animation: home-rise 520ms var(--ease-spring) 125ms backwards;
+}
+
+.frame-home[data-rise] .home-dock {
+  animation: home-rise 520ms var(--ease-spring) 170ms backwards;
+}
+
+@keyframes home-rise {
+  from {
+    transform: translateY(14px) scale(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-home[data-rise] :is(.home-widget, .home-app, .home-dock) {
+    animation: none;
+  }
+}
