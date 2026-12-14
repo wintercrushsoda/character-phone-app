@@ -21,6 +21,7 @@ export {
   appIconsOf,
   autoLockLabel,
   DEFAULT_AUTO_LOCK,
+  entryMode,
   ICON_APPS,
   idleLockMs,
   PHONE_NAME_MAX,

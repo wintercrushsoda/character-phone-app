@@ -6,6 +6,7 @@ import {
   aiSettingsHref,
   backupHref,
   devicesHref,
+  homeHref,
   navigate,
   openAppNext,
   phoneHref,
@@ -57,11 +58,17 @@ export function centeredPhone<T>(phones: T[]): T | undefined {
   return phones[Math.min(i, phones.length - 1)];
 }
 
-/** 그 폰에 들어가 폰 설정 앱을 연다. 잠금화면·잠금 암호는 그대로 거친다.
- * rename이면 폰 설정의 이름 바꾸기 창까지 열어 둔다 (폰 카드 메뉴의 "이름 바꾸기") */
-export function openPhoneSettings(phoneId: string, rename = false) {
+/**
+ * 그 폰에 들어가 폰 설정 앱을 바로 연다. 잠금화면은 건너뛰고, 잠금 암호가 있으면 암호부터.
+ * 폰 설정을 닫으면(뒤로 가기·홈 바) 열었던 곳(from: 폰 목록 또는 앱 설정)으로 바로 돌아온다.
+ * rename이면 폰 설정의 이름 바꾸기 창까지 열어 둔다 (폰 카드 메뉴의 "이름 바꾸기")
+ */
+export function openPhoneSettings(
+  phoneId: string,
+  { rename = false, from = homeHref }: { rename?: boolean; from?: string } = {},
+) {
   if (rename) sessionStorage.setItem(RENAME_KEY, phoneId);
-  openAppNext(phoneId, "settings");
+  openAppNext(phoneId, "settings", "enter", from);
   navigate(phoneHref(phoneId));
 }
 
@@ -556,7 +563,7 @@ export function PhonesScreen({
           }
           onClose={() => setCtx(false)}
           onSettings={() => openPhoneSettings(current.id)}
-          onRename={() => openPhoneSettings(current.id, true)}
+          onRename={() => openPhoneSettings(current.id, { rename: true })}
           onDecorate={() => (decorateItems.length ? setSheet("decorate") : notYet())}
           onDelete={() => setDeleting(current)}
         />

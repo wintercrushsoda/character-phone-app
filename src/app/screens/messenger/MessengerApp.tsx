@@ -5,7 +5,7 @@ import { kakaoAttrs, kakaoVars } from "@app/theme";
 import { roomsOf } from "@core/chat";
 import { chatColorsOf, chatThemeOf, chatVars, isLight, kakaoLookOf } from "@core/themes";
 import type { PairId, Phone, RoomId, Timestamp } from "@core/types";
-import { type CSSProperties, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { COPY } from "./copy";
 import { ChatRoom } from "./parts/ChatRoom";
 import { FriendList } from "./parts/FriendList";
@@ -21,6 +21,7 @@ export function MessengerApp({
   battery,
   startPair = null,
   jump = null,
+  onRoom,
 }: {
   phone: Phone;
   now: number;
@@ -29,6 +30,8 @@ export function MessengerApp({
   startPair?: string | null;
   /** 처음부터 이 대화방의 그날로 간다 (달력 앱의 "그날 대화 보기") */
   jump?: { roomId: RoomId; day?: Timestamp } | null;
+  /** 연 페어 대화방이 바뀔 때 (친구 목록이면 null). 주소창에 적는 데 쓴다 */
+  onRoom?: (pairId: string | null) => void;
 }) {
   const data = useAccountData();
   const actions = useActions();
@@ -44,6 +47,10 @@ export function MessengerApp({
   // 뒤로 가기 = 대화방에서 친구 목록으로
   useBackLayer(open !== null, () => setOpen(null));
   const initial = useRef(open);
+  const report = useRef(onRoom);
+  report.current = onRoom;
+  const openPair = open?.pairId ?? null;
+  useEffect(() => report.current?.(openPair), [openPair]);
   const name = (pairId: PairId) => {
     const pair = data?.pairs.find((p) => p.id === pairId);
     return data?.characters.find((c) => c.id === pair?.characterId)?.name ?? "";

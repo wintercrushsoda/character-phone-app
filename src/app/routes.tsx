@@ -1,4 +1,4 @@
-import { type CustomAppKey, CustomAppScreen, findCustomApp } from "@app/customApps";
+import { type CustomAppKey, CustomAppScreen, findCustomApp, isCustomKey } from "@app/customApps";
 import { DEVICES_ENABLED, useSession } from "@app/devices";
 import { takeAutoOpen, updateGuide } from "@app/guide";
 import {
@@ -56,7 +56,14 @@ import {
   homeHref,
   joinHref,
   navigate,
+  type OpenApp,
+  parseRoute,
+  phoneAppHref,
+  phoneChatHref,
+  phoneHref,
+  rememberAppReturn,
   setupInstallHref,
+  showInAddress,
   takeOpenApp,
   takeOpenChat,
   useAccountData,
@@ -70,7 +77,7 @@ import { type TabPhone, useTab } from "@app/tab";
 import { phoneColorVars } from "@app/theme";
 import { Icon } from "@app/ui";
 import { startGuide } from "@core/guide";
-import { idleLockMs, settingsOf } from "@core/phoneSettings";
+import { entryMode, idleLockMs, settingsOf } from "@core/phoneSettings";
 import { findPhone, summarizePhone } from "@core/summary";
 import { phoneThemeOf, themeVars } from "@core/themes";
 import type { AccountData, Phone, RoomId, Timestamp } from "@core/types";
@@ -145,7 +152,14 @@ function AppRoutes() {
   // key: 주소의 번호가 바뀌면 고치던 내용을 새로 시작한다
   switch (route.name) {
     case "phone":
-      return <PhoneRoute key={route.phoneId} data={data} phoneId={route.phoneId} />;
+      return (
+        <PhoneRoute
+          key={route.phoneId}
+          data={data}
+          phoneId={route.phoneId}
+          link={{ app: route.app, chat: route.chat }}
+        />
+      );
     case "profiles":
       return <ProfileList />;
     case "character":
@@ -258,6 +272,8 @@ interface AppContext {
   jump: { roomId: RoomId; day?: Timestamp } | null;
   /** 다른 앱에서 메신저의 그 대화방, 그날로 */
   openDay: (roomId: RoomId, day: Timestamp) => void;
+  /** 메신저에서 지금 연 페어 대화방 (주소창에 적는다). 친구 목록이면 null */
+  onRoom: (pairId: string | null) => void;
 }
 
 /**
@@ -265,7 +281,7 @@ interface AppContext {
  * 나가기는 폰 틀의 홈 바가 맡는다 (앱 안에서 따로 닫기 버튼을 둘 수도 있다).
  */
 const PHONE_APPS: Record<HomeAppId, (ctx: AppContext) => ReactNode> = {
-  messenger: ({ phone, now, battery, startPair, jump }) => (
+  messenger: ({ phone, now, battery, startPair, jump, onRoom }) => (
     <MessengerApp
       key={jump ? `${jump.roomId}-${jump.day}` : "messenger"}
       phone={phone}
@@ -273,6 +289,7 @@ const PHONE_APPS: Record<HomeAppId, (ctx: AppContext) => ReactNode> = {
       battery={battery}
       startPair={startPair}
       jump={jump}
+      onRoom={onRoom}
     />
   ),
   photos: ({ phone, now, battery, savePhone }) => (
@@ -289,16 +306,55 @@ const PHONE_APPS: Record<HomeAppId, (ctx: AppContext) => ReactNode> = {
   ),
 };
 
-function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
+function PhoneRoute({
+  data,
+  phoneId,
+  link,
+}: {
+  data: AccountData;
+  phoneId: string;
+  /** 앱·대화방 바로가기 주소로 들어왔으면 그 앱·페어 */
+  link: { app?: string; chat?: string };
+}) {
   const now = useNow();
   const battery = useBattery();
   const { savePhone } = useActions();
   // 새 페어의 "대화 시작하기"로 왔으면 잠금을 푼 뒤 메신저 그 대화방이 바로 열린다
-  const [startPair] = useState(() => takeOpenChat(phoneId));
-  // 폰 설정에서 배경·페어 화면에 다녀왔으면 잠금을 푼 뒤 그 앱이 다시 열린다
-  const [app, setApp] = useState<HomeAppId | CustomAppKey | null>(() =>
-    startPair ? "messenger" : reopenApp(takeOpenApp(phoneId)),
+  const [fromChat] = useState(() => takeOpenChat(phoneId));
+  // 처음 한 번만 그 대화방으로. 메신저를 닫았다 다시 열면 친구 목록부터
+  const [startPair, setStartPair] = useState(() => fromChat ?? link.chat ?? null);
+  // 바로가기 주소로 들어왔으면 맨 아래 칸은 폰 주소로 둔다. 앱을 닫고 내려앉는 곳이 폰 홈 화면이 되게
+  // (앱·대화방이 쌓는 뒤로 가기 칸이 이 주소를 이어받고, 그 칸의 주소는 아래에서 다시 적는다)
+  useState(() => {
+    if (link.app || link.chat) showInAddress(phoneHref(phoneId));
+  });
+  // 폰 밖 메뉴에서 "폰 설정 열기"로 왔거나, 폰 설정에서 배경·페어·앱 설정에 다녀왔으면 그 앱이 바로 열린다.
+  // 바로가기 주소로 왔으면 폰 설정 열기처럼 잠금화면은 건너뛴다 (잠금 암호는 묻는다)
+  const [opened] = useState<OpenApp | null>(() =>
+    fromChat ? null : (takeOpenApp(phoneId) ?? linkOpen(link)),
   );
+  const [app, setApp] = useState<HomeAppId | CustomAppKey | null>(() =>
+    fromChat ? "messenger" : reopenApp(opened?.app ?? null),
+  );
+  // 메신저에서 지금 연 대화방 (주소창에 적는다)
+  const [room, setRoom] = useState<string | null>(startPair);
+  // 처음 화면: 잠금화면을 건너뛸지 (core/phoneSettings entryMode)
+  const [start] = useState(() => {
+    const p = findPhone(data, phoneId);
+    if (!p || !opened) return "lock" as const;
+    return entryMode(opened, Date.now(), idleLockMs(settingsOf(p).autoLock), !!p.passcode);
+  });
+  // 폰 밖에서 연 앱이면, 앱을 닫을 때 그 화면(폰 목록·앱 설정)으로 바로 돌아간다
+  const [returnTo] = useState(() => {
+    rememberAppReturn(phoneId, opened?.returnTo);
+    return opened?.returnTo;
+  });
+  const goneOut = useRef(false);
+  const leaveToReturn = (steps: number) => {
+    goneOut.current = true;
+    rememberAppReturn(phoneId, undefined);
+    history.go(-steps);
+  };
   const [jump, setJump] = useState<AppContext["jump"]>(null);
   const phone = findPhone(data, phoneId);
   // 폰 목록 ↔ 폰 (시안 R1·R2): 카드 자리에서 커지며 들어오고, 그 자리로 줄어들며 나간다
@@ -309,11 +365,27 @@ function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
   // 움직이는 동안 폰 뒤에 깔아 두는 폰 목록 (시안 M4): 들어갈 땐 비켜나고, 나올 땐 돌아온다
   const [behind, setBehind] = useState<"depart" | "arrive" | null>(entering ? "depart" : null);
   useCardEnter(screen, entering, () => setBehind(null));
-  // 앱이 열려 있으면 뒤로 가기 = 앱 닫기
+  // 앱이 열려 있으면 뒤로 가기 = 앱 닫기. 폰 밖에서 연 앱이면 한 번 더 뒤로 가서 그 화면으로
   useBackLayer(app !== null, () => {
     setApp(null);
     setJump(null);
+    setStartPair(null);
+    if (returnTo && !goneOut.current) leaveToReturn(1);
   });
+  // 연 앱·대화방을 주소창에 적는다. 그 주소를 복사하면 바로가기 링크가 된다
+  // (뒤로 가기 칸을 쌓는 useBackLayer 뒤에 둬야 그 칸의 주소가 바뀐다)
+  useEffect(() => {
+    if (goneOut.current) return;
+    const here = parseRoute(location.pathname, location.hash);
+    if (here.name !== "phone" || here.phoneId !== phoneId) return;
+    showInAddress(
+      app === "messenger" && room
+        ? phoneChatHref(phoneId, room)
+        : app
+          ? phoneAppHref(phoneId, app)
+          : phoneHref(phoneId),
+    );
+  }, [app, room, phoneId]);
 
   if (!phone) {
     return (
@@ -330,8 +402,11 @@ function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
   const prefs = settingsOf(phone);
   const theme = phoneThemeOf(phone);
   const close = () => {
+    // 폰 밖에서 연 앱: 홈 화면을 거치지 않고 열었던 곳으로 (뒤로 가기 두 칸 = 앱 칸 + 폰 칸)
+    if (returnTo && app) return leaveToReturn(2);
     setApp(null);
     setJump(null);
+    setStartPair(null);
   };
   const open = (next: HomeAppId | CustomAppKey) => {
     setJump(null);
@@ -344,6 +419,13 @@ function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
   // 폰 목록으로 나가기: 폰 화면이 목록 가운데 카드 자리로 줄어든 뒤 목록으로 (시안 R1·R2)
   const exit = () => {
     if (leaving) return;
+    // 폰 밖에서 연 앱: 폰 목록에서 왔으면 그 칸으로 되돌아가고, 앱 설정에서 왔으면 폰 목록으로 새로 간다
+    if (returnTo && app) {
+      if (returnTo === homeHref) return leaveToReturn(2);
+      goneOut.current = true;
+      rememberAppReturn(phoneId, undefined);
+      return navigate(homeHref);
+    }
     if (app) close();
     const el = screen.current;
     // 카드가 자리 잡는 480ms 뒤에도 옆 카드(200ms 늦게 420ms)가 다 돌아올 때까지 기다린다
@@ -389,6 +471,7 @@ function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
           <PhoneFrame
             onExit={exit}
             arrive={entering}
+            start={start}
             colors={wall.home.colors}
             looks={{ lock: wall.lock, home: wall.home }}
             idleLockMs={idleLockMs(prefs.autoLock)}
@@ -423,6 +506,7 @@ function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
                   startPair,
                   jump,
                   openDay,
+                  onRoom: setRoom,
                 })
               ) : (
                 <Custom
@@ -598,9 +682,17 @@ function ExitPill({ onExit }: { onExit: () => void }) {
   );
 }
 
-/** 다시 열 앱 이름이 홈 화면 앱이면 그대로, 아니면 없음 */
-function reopenApp(name: string | null): HomeAppId | null {
-  return name && name in PHONE_APPS ? (name as HomeAppId) : null;
+/** 다시 열 앱 이름이 홈 화면 앱이나 있는 내 앱이면 그대로, 아니면 없음 */
+function reopenApp(name: string | null): HomeAppId | CustomAppKey | null {
+  if (!name) return null;
+  if (name in PHONE_APPS) return name as HomeAppId;
+  return isCustomKey(name) && findCustomApp(name) ? name : null;
+}
+
+/** 바로가기 주소(`/p/<폰>/<앱>/`, `/p/<폰>/chat/<페어>/`)로 들어왔으면 폰 밖에서 연 것처럼 */
+function linkOpen(link: { app?: string; chat?: string }): OpenApp | null {
+  const app = link.chat ? "messenger" : reopenApp(link.app ?? null);
+  return app ? { app, how: "enter", at: Date.now() } : null;
 }
 
 /** 내 앱 열기 (src/custom-apps). 폴더가 지워졌으면 아무것도 안 띄운다 */

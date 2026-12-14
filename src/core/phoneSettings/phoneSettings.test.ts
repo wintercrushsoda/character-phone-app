@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   appIconsOf,
   autoLockLabel,
+  entryMode,
   idleLockMs,
   settingsOf,
   withoutIconPhoto,
@@ -42,5 +43,21 @@ describe("앱 아이콘 (L2)", () => {
     expect(withoutIconPhoto(p, "a")).toEqual({ photos: "b" });
     expect(withoutIconPhoto(p, "c")).toBeNull();
     expect(withoutIconPhoto(phone, "a")).toBeNull();
+  });
+});
+
+describe("폰에 들어올 때 처음 화면 (entryMode)", () => {
+  const min = 60_000;
+  it("그냥 들어오면 잠금화면", () => {
+    expect(entryMode(null, 0, 5 * min, false)).toBe("lock");
+  });
+  it("폰 밖 메뉴에서 앱을 열면 잠금화면을 건너뛰고, 암호가 있으면 암호부터", () => {
+    expect(entryMode({ how: "enter", at: 0 }, 0, 5 * min, false)).toBe("home");
+    expect(entryMode({ how: "enter", at: 0 }, 0, 5 * min, true)).toBe("pad");
+  });
+  it("폰 밖 화면에 다녀오면 자동 잠금 시간 안에는 잠금 없이, 넘기면 잠금화면", () => {
+    expect(entryMode({ how: "resume", at: 0 }, 4 * min, 5 * min, true)).toBe("home");
+    expect(entryMode({ how: "resume", at: 0 }, 6 * min, 5 * min, false)).toBe("lock");
+    expect(entryMode({ how: "resume", at: 0 }, 60 * min, null, true)).toBe("home");
   });
 });

@@ -1,5 +1,5 @@
 import { SERVER_MODE, updateAiSettings, useAiKeys, useAiSettings } from "@app/ai";
-import { useAccountData, useNow } from "@app/state";
+import { aiSettingsHref, useAccountData, useNow } from "@app/state";
 import { setThemeMode, useThemeMode } from "@app/theme";
 import { Icon } from "@app/ui";
 import {
@@ -93,7 +93,7 @@ function AiSettingsMain({ onBack, onUsage }: { onBack: () => void; onUsage: () =
             <button
               type="button"
               className="st-way st-glass"
-              onClick={() => openPhoneSettings(phone.id)}
+              onClick={() => openPhoneSettings(phone.id, { from: aiSettingsHref })}
             >
               <span className="st-tile st-way-tile" aria-hidden="true">
                 <Icon name="device" size={18} stroke={1.8} />

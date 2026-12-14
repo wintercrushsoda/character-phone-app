@@ -36,6 +36,20 @@ test("② 내 서버: 폰 관리 화면에서 폰을 열면 /p/<폰ID>/ 주소",
   await expect(page.getByRole("button", { name: "위로 밀어서 열기" })).toBeVisible();
 });
 
+test("② 내 서버: 앱 바로가기 주소 /p/<폰ID>/<앱>/ — 열면 그 앱, 새로고침해도 그대로", async ({
+  page,
+}) => {
+  await registerThisBrowser(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "열기", exact: true }).click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await page.getByRole("button", { name: /^메신저/ }).click();
+  await expect(page).toHaveURL(/\/p\/[^/]+\/messenger\/$/);
+  await expect(page.locator(".ms-friend").first()).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".ms-friend").first()).toBeVisible();
+});
+
 test("② 내 서버: 없는 폰 주소", async ({ page }) => {
   await registerThisBrowser(page);
   await page.goto("/p/nope/");
@@ -199,6 +213,8 @@ test("② 내 서버 화면: 설치 비밀번호(E1) → 기기(E4) → 새 기�
   // 브라우저 뒤로 가기는 열린 창만 닫고 기기 화면에 남는다
   await owner.getByRole("button", { name: "새 기기 연결" }).click();
   await expect(owner.getByRole("dialog", { name: "새 기기 연결" })).toBeVisible();
+  // 창이 그려진 뒤에 뒤로 가기 칸이 쌓인다. 쌓이기 전에 누르면 기기 화면까지 나가니 쌓인 걸 보고 누른다
+  await owner.waitForFunction(() => Boolean((history.state as { layer?: number } | null)?.layer));
   await owner.goBack();
   await expect(owner.getByRole("dialog", { name: "새 기기 연결" })).toHaveCount(0);
   await expect(owner.getByRole("heading", { name: "기기", level: 1 })).toBeVisible();

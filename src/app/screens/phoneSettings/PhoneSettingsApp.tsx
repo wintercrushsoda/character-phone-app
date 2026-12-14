@@ -1,6 +1,7 @@
 import { Presence, StatusBar, usePresence, Wallpaper } from "@app/shell";
 import {
   aiSettingsHref,
+  appReturnOf,
   homeHref,
   navigate,
   openAppNext,
@@ -82,6 +83,11 @@ export function PhoneSettingsApp({
 
   const save = (patch: Partial<Phone>) => savePhone({ ...phone, ...patch });
   const goOut = (to: string) => {
+    // 앱 설정에서 이 폰 설정을 열었으면 "앱 설정"은 새로 쌓지 않고 그 화면으로 돌아간다
+    if (appReturnOf(phone.id) === to) {
+      history.back();
+      return;
+    }
     openAppNext(phone.id, "settings");
     navigate(to);
   };

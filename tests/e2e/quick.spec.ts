@@ -169,9 +169,12 @@ test("① 바로 쓰기: 메신저 — 보내기 → 답장 → 지우기 → �
     page.getByRole("button", { name: /^캐릭터: 왔어\? 여기선 무슨 얘기 할까/ }),
   ).toBeVisible();
 
-  // 새로고침해도 남고, 친구 목록에 대화방 수가 보인다
+  // 새로고침하면 그 대화방이 그대로 열리고(바로가기 주소), 친구 목록에 대화방 수가 보인다
   await page.reload();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await expect(
+    page.getByRole("button", { name: /^캐릭터: 왔어\? 여기선 무슨 얘기 할까/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "홈 화면으로" }).click();
   await page.getByRole("button", { name: "메신저", exact: true }).click();
   await expect(page.getByText("대화방 2")).toBeVisible();
 
@@ -381,10 +384,8 @@ test("① 바로 쓰기: 메모 — 쓰기 → 캐릭터에게 보여 주기 →
   await expect(page.getByText("메모를 저장했어요")).toBeVisible();
   await expect(page.getByText("메모 1")).toBeVisible();
 
-  // 새로고침해도 남고, 다시 열어 고칠 수 있다
+  // 새로고침해도 남고(메모 앱이 그대로 열린다), 다시 열어 고칠 수 있다
   await page.reload();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
-  await page.getByRole("button", { name: "메모", exact: true }).click();
   await page.getByRole("button", { name: /^장보기, / }).click();
   await page.getByRole("textbox", { name: "메모 제목" }).fill("장보기 목록");
   await page.getByRole("button", { name: "메모 목록으로" }).click();
@@ -643,7 +644,8 @@ test("① 바로 쓰기: 폰에 페어 담기 → 새 페어 → 대화 시작 �
 
   // 대화 시작하기: 그 폰을 열고, 잠금을 풀면 메신저가 바로 열린다
   await page.getByRole("button", { name: "대화 시작하기" }).click();
-  await expect(page).toHaveURL(/#\/p\/[^/]+\/$/);
+  // 잠금화면 뒤에 열어 둔 대화방이 주소창에 적힌다 (바로가기 주소)
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/chat\/[^/]+\/$/);
   await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await expect(page.getByRole("textbox").first()).toBeVisible();
 
@@ -733,12 +735,10 @@ test("① 바로 쓰기: 폰 설정 — 이름 바꾸기, 자동 잠금, 배너 
   await banner.click();
   await expect(banner).toHaveAttribute("aria-checked", "false");
 
-  // 배경화면 → 꾸미기 · 배경 → 뒤로 오면 잠금화면(왼쪽 위 비어 있음) → 풀면 폰 설정이 다시 열린다
+  // 배경화면 → 꾸미기 · 배경 → 뒤로 오면 잠금 없이 폰 설정이 그대로 열려 있다 (자동 잠금 시간 안)
   await page.getByRole("button", { name: /^배경화면/ }).click();
   await expect(page).toHaveURL(/#\/phones\/[^/]+\/wallpaper\/$/);
   await page.getByRole("button", { name: "폰 관리로" }).click();
-  await expect(page.locator(".statusbar--lock > span").first()).toBeEmpty();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await expect(page.getByRole("switch", { name: "새 메시지 배너" })).toHaveAttribute(
     "aria-checked",
     "false",
@@ -773,7 +773,11 @@ test("① 바로 쓰기: 사진첩 — 사진 넣기 → 한 장 보기 → 배�
   await expect(page.getByText("잠금화면 배경으로 바꿨어요")).toBeVisible();
 
   // 새로고침해도 사진과 배경이 남는다
+  // (새로고침하면 사진첩이 그대로 열린다. 잠금화면 배경은 홈 → 잠금으로 가서 본다)
   await page.reload();
+  await expect(page.getByText("사진 2", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "홈 화면으로" }).click();
+  await page.getByRole("button", { name: "잠금화면으로" }).click();
   await expect(page.locator('.wallpaper[data-kind="photo"] img').first()).toBeVisible();
   await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await page.getByRole("button", { name: "사진첩 위젯" }).click();
@@ -1181,9 +1185,8 @@ test("① 바로 쓰기: 내 앱 폴더의 예시 앱이 홈 빈칸에 뜨고, �
   await expect(page.getByRole("heading", { name: "물 마시기" })).toBeVisible();
   await page.getByRole("button", { name: "한 잔 마셨어요" }).click();
   await expect(page.locator(".water-count")).toHaveText("1 / 8잔");
+  // 새로고침해도 그 앱이 그대로 열리고(바로가기 주소) 값이 남는다
   await page.reload();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
-  await page.getByRole("button", { name: "물 마시기" }).click();
   await expect(page.locator(".water-count")).toHaveText("1 / 8잔");
 });
 
@@ -1231,6 +1234,52 @@ test("① 바로 쓰기: 브라우저 뒤로 가기는 맨 위 화면부터 하�
   await page.goBack();
   await expect(page.getByRole("dialog", { name: "메뉴" })).toBeHidden();
   await expect(page.getByRole("heading", { name: "캐릭터의 휴대폰" })).toBeVisible();
+});
+
+test("① 바로 쓰기: 앱·대화방 바로가기 주소 — 연 곳이 주소창에 적히고, 그 주소로 바로 들어온다", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "열기", exact: true }).click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+
+  // 메신저 → 대화방: 주소창이 앱·대화방 주소로 바뀌고, 뒤로 가면 되돌아온다
+  await page.getByRole("button", { name: /^메신저/ }).click();
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/messenger\/$/);
+  await page.locator(".ms-friend").first().click();
+  const box = page.getByRole("textbox", { name: "메시지 보내기" });
+  await expect(box).toBeVisible();
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/chat\/[^/]+\/$/);
+  const chatUrl = page.url();
+  await page.goBack();
+  await expect(box).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/messenger\/$/);
+  await page.goBack();
+  await expect(page.locator(".ms")).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/$/);
+
+  // 대화방 주소로 바로 열면 잠금화면 없이 그 대화방. 메신저를 닫았다 열면 친구 목록부터
+  await page.goto("about:blank");
+  await page.goto(chatUrl);
+  await expect(box).toBeVisible();
+  await page.getByRole("button", { name: "홈 화면으로" }).click();
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/$/);
+  await page.getByRole("button", { name: /^메신저/ }).click();
+  await expect(page.locator(".ms-friend").first()).toBeVisible();
+  await expect(box).toHaveCount(0);
+
+  // 앱 주소로 열면 그 앱. 새로고침해도 그대로
+  const memoUrl = chatUrl.replace(/chat\/[^/]+\/$/, "memo/");
+  await page.goto("about:blank");
+  await page.goto(memoUrl);
+  await expect(page.getByRole("button", { name: "새 메모" }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "새 메모" }).first()).toBeVisible();
+
+  // 없는 앱 이름이면 평소처럼 잠금화면부터
+  await page.goto("about:blank");
+  await page.goto(chatUrl.replace(/chat\/[^/]+\/$/, "nothing/"));
+  await expect(page.getByRole("button", { name: "위로 밀어서 열기" })).toBeVisible();
 });
 
 test("① 바로 쓰기: 폰 관리 메뉴 편집 — 숨기기 · 순서 바꾸기 · 다 숨기기 (시안 Q1)", async ({
@@ -1901,11 +1950,15 @@ test("① 바로 쓰기: 설정 정리 — 앱 설정(모든 폰) ↔ 폰 설정
   await expect(page.getByText("모든 폰에 똑같이 적용")).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "앱 밝기" })).toBeVisible();
 
-  // 가는 길 카드 → 그 폰에 들어가 폰 설정이 열린다
+  // 가는 길 카드 → 잠금화면 없이 바로 폰 설정
   await page.getByRole("button", { name: /폰마다 다른 설정은 폰 안에서/ }).click();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
   await expect(page.getByText("이 폰에만 적용 · 캐릭터의 휴대폰")).toBeVisible();
+  // 뒤로 가기 한 번이면 열었던 앱 설정으로 돌아온다 (폰 홈·잠금화면을 거치지 않음)
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "앱 설정", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /폰마다 다른 설정은 폰 안에서/ }).click();
+  await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
 
   // 맨 아래 줄 → 폰 밖 앱 설정
   await page.getByRole("button", { name: /AI · 사용량 · 백업은 앱 설정에서/ }).click();
@@ -1922,7 +1975,38 @@ test("① 바로 쓰기: 설정 정리 — 앱 설정(모든 폰) ↔ 폰 설정
     .getByRole("dialog", { name: "메뉴" })
     .getByRole("button", { name: "캐릭터의 휴대폰 설정" })
     .click();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
+  // 배경화면에 다녀와도 잠금 없이 폰 설정, 뒤로 가기 한 번이면 폰 목록
+  await page.getByRole("button", { name: /^배경화면/ }).click();
+  await page.getByRole("button", { name: "폰 관리로" }).click();
+  await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "캐릭터의 휴대폰" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "메뉴" })).toBeVisible();
+});
+
+test("① 바로 쓰기: 잠금 암호가 있는 폰은 폰 밖에서 폰 설정을 열어도 암호부터", async ({ page }) => {
+  const openSettings = async () => {
+    await page.getByRole("button", { name: "메뉴" }).click();
+    await page
+      .getByRole("dialog", { name: "메뉴" })
+      .getByRole("button", { name: "캐릭터의 휴대폰 설정" })
+      .click();
+  };
+  await page.goto("/");
+  await openSettings();
+  await page.getByRole("button", { name: "잠금 암호, 꺼짐" }).click();
+  await page.keyboard.type("2580");
+  await expect(page.getByRole("heading", { name: "한 번 더 입력" })).toBeVisible();
+  await page.keyboard.type("2580");
+  await page.getByRole("button", { name: "완료" }).click();
+  await expect(page.getByRole("button", { name: "잠금 암호, 켜짐" })).toBeVisible();
+  // 닫으면 폰 목록, 다시 열면 잠금화면 없이 암호 화면부터
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "메뉴" })).toBeVisible();
+  await openSettings();
+  await expect(page.getByRole("heading", { name: "암호 입력" })).toBeVisible();
+  await page.keyboard.type("2580");
   await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
 });
 
@@ -1994,7 +2078,6 @@ test("① 바로 쓰기: 폰 지우기 — 폰 설정 맨 아래 → 페어까�
   // 카드 메뉴 "폰 설정 열기" → 잠금 풀고 폰 설정
   await page.getByRole("link", { name: "서하의 휴대폰 열기" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "폰 설정 열기" }).click();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
   const pairsBefore = await page.evaluate(
     () => JSON.parse(localStorage.getItem("cp:common:pairs") ?? "[]").length,
@@ -2029,7 +2112,6 @@ test('① 바로 쓰기: 폰 카드 메뉴 "이름 바꾸기" → 폰 설정의 
   await page.goto("/");
   await page.getByRole("link", { name: "서하의 휴대폰 열기" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "이름 바꾸기" }).click();
-  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await expect(page.getByRole("dialog", { name: "폰 이름 바꾸기" })).toBeVisible();
 });
 

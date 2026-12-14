@@ -63,7 +63,7 @@ character-phone/
 │  │
 │  ├─ app/                 ② 화면 (React)
 │  │  ├─ main.tsx          ★ 화면 쪽 시작점
-│  │  ├─ routes.tsx        주소 → 화면 연결 (② `/p/<폰ID>/`, ① `#/p/<폰ID>`)
+│  │  ├─ routes.tsx        주소 → 화면 연결 (② `/p/<폰ID>/`, ① `#/p/<폰ID>`, 앱 바로가기 `/p/<폰ID>/<앱>/`)
 │  │  ├─ shell/            폰 틀: 상태바 · 홈바 · 화면 전환
 │  │  ├─ screens/          phones/ · profiles/(캐릭터·나·페어) · lock/ · passcode/
 │  │  │                    install/(설치 안내 E0·E3·E6) · guide/(처음 쓰는 사람 길잡이 W1·W2) · home/ · messenger/ · settings/ · phoneSettings/(폰 설정 앱) · photos/(사진첩) · backup/

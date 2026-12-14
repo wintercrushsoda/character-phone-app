@@ -74,3 +74,21 @@ export function withoutIconPhoto(phone: Phone, photoId: string): Phone["appIcons
   if (!icons || !Object.values(icons).includes(photoId)) return null;
   return Object.fromEntries(Object.entries(icons).filter(([, v]) => v !== photoId));
 }
+
+/**
+ * 폰에 들어올 때 처음 보일 화면.
+ * - 그냥 들어옴: 잠금화면
+ * - 폰 밖 메뉴에서 앱을 열려고 들어옴(enter): 잠금화면은 건너뛴다. 잠금 암호가 있으면 암호부터
+ * - 폰 안 앱에서 폰 밖 화면에 다녀옴(resume): 자동 잠금 시간 안이면 잠금 없이 그 앱, 넘겼으면 잠금화면
+ */
+export function entryMode(
+  open: { how: "enter" | "resume"; at: number } | null,
+  now: number,
+  idleMs: number | null,
+  hasPasscode: boolean,
+): "lock" | "pad" | "home" {
+  if (!open) return "lock";
+  if (open.how === "enter") return hasPasscode ? "pad" : "home";
+  const fresh = idleMs === null || now - open.at < idleMs;
+  return fresh ? "home" : "lock";
+}

@@ -12,7 +12,7 @@ import { Wallpaper } from "./Wallpaper";
 const H = 844;
 /** 왼쪽 가장자리 밀기를 받는 폭 */
 const EDGE_PX = 20;
-type Mode = "lock" | "pad" | "home";
+export type Mode = "lock" | "pad" | "home";
 
 /**
  * 폰 안 화면의 틀. 잠금화면을 위로 밀면 홈 화면(암호가 있으면 암호 화면)이 떠오르고,
@@ -31,6 +31,7 @@ export function PhoneFrame({
   theme,
   onExit,
   arrive = false,
+  start = "lock",
 }: {
   /** 폰 안 색 (홈 배경의 색 묶음). 포인트 색 soft도 여기서 */
   colors: PhoneColors;
@@ -53,10 +54,15 @@ export function PhoneFrame({
   theme?: { vars: Record<string, string>; iconFill: string };
   /** 폰 목록으로 나가기: 홈 화면에서 홈 바를 위로 밀거나, 앱이 없을 때 Esc (시안 R1·R2) */
   onExit?: () => void;
+  /**
+   * 처음 보일 화면 (core/phoneSettings entryMode). 폰 밖 메뉴에서 앱을 열려고 왔거나
+   * 폰 밖 화면에 잠깐 다녀왔으면 잠금화면을 건너뛴다. 처음 값만 쓴다
+   */
+  start?: Mode;
   /** 목록에서 카드를 눌러 막 들어왔다: 배경화면·시계·알림이 제자리로 내려앉는다 (시안 M4) */
   arrive?: boolean;
 }) {
-  const [mode, setMode] = useState<Mode>("lock");
+  const [mode, setMode] = useState<Mode>(start);
   const [dy, setDy] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef({ startY: 0, lastY: 0, lastT: 0, vy: 0 });

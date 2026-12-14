@@ -9,9 +9,10 @@ export {
 export type { Actions, NewPairFields } from "./actions";
 export { backInApp, useBackLayer } from "./back";
 export { type BgJob, openBgJob, setBgJob, useBgJob } from "./bgJob";
-export type { Route } from "./route";
+export type { OpenApp, Route } from "./route";
 export {
   aiSettingsHref,
+  appReturnOf,
   backupHref,
   characterHref,
   devicesHref,
@@ -27,14 +28,18 @@ export {
   pairNewHref,
   parseRoute,
   personaHref,
+  phoneAppHref,
+  phoneChatHref,
   phoneHref,
   phoneInstallHref,
   phoneNewHref,
   phonePairsHref,
   phoneWallpaperHref,
   profilesHref,
+  rememberAppReturn,
   setupInstallHref,
   setupKeyHref,
+  showInAddress,
   takeOpenApp,
   takeOpenChat,
   useRoute,
