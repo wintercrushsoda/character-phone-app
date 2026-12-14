@@ -11,3 +11,4 @@ export { askMemoNote } from "./memo";
 export { SERVER_MODE } from "./mode";
 export { createAiReplySource } from "./replies";
 export { getAiSettings, updateAiSettings, useAiSettings } from "./settings";
+export { analyzeModel, analyzeTalk } from "./talkImport";

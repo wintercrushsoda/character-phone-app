@@ -1453,3 +1453,92 @@ test("① 바로 쓰기: 백업 — 내보내기 → 다른 브라우저에서 �
   await other.reload();
   await expect(other.getByRole("heading", { name: "서하의 휴대폰" })).toBeVisible();
 });
+
+test("① 바로 쓰기: 다른 곳 대화 가져오기 — .txt 올리기 → 비용 확인 → 분석 → 줄 고치기·빼기 → 페어·프로필에 넣기 (I1)", async ({
+  page,
+}) => {
+  await withClaudeKey(page);
+  const draft = {
+    relationship: ["서하와 나는 사귄 지 석 달 된 연인이다"],
+    memory: ["둘이 바다에 다녀왔다", "나는 약속에 자주 늦는다"],
+    personality: ["다정하지만 잘 삐친다"],
+    speech: ["왔어? 오늘 좀 늦었네."],
+  };
+  const sent = await mockClaude(page, [{ text: `정리했어요\n${JSON.stringify(draft)}` }]);
+  await seedThreePhones(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await page.getByRole("button", { name: "프로필", exact: true }).click();
+  await openDetail(page, "서하");
+  await page.getByRole("button", { name: "캐릭터 지우기" }).click();
+  await page.getByRole("button", { name: "페어로 가기" }).click();
+
+  // ① 넣기: 아무것도 없으면 다음이 꺼져 있다
+  await page.getByRole("button", { name: /다른 곳 대화 가져오기/ }).click();
+  const dialog = page.getByRole("dialog", { name: "다른 곳 대화 가져오기" });
+  await expect(dialog.getByText("대화 넣기")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "다음" })).toBeDisabled();
+  const txt = [
+    "﻿# 서하 대화 기록",
+    "# 추출일: 2026. 12. 14.",
+    "# 메시지 수: 4",
+    "",
+    "[서하]",
+    "왔어? 오늘 좀 늦었네.",
+    "",
+    "[나]",
+    "응 미안",
+    "",
+    "[서하]",
+    "괜찮아.",
+    "",
+    "[나]",
+    "바다 또 가자",
+    "",
+  ].join("\n");
+  await page.getByTestId("import-file").setInputFiles({
+    name: "서하_2026-12-14.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(txt),
+  });
+  await expect(dialog.getByText("서하_2026-12-14.txt")).toBeVisible();
+  await dialog.getByRole("button", { name: "다음" }).click();
+
+  // ② 확인: 읽은 양과 예상 비용
+  await expect(dialog.getByText("확인", { exact: true })).toBeVisible();
+  await expect(dialog.locator(".it-stat b")).toHaveText(["1", "4", /\d+/]);
+  await expect(dialog.getByText(/^\$0\.\d\d|\$0\.01 미만/)).toBeVisible();
+  await dialog.getByRole("button", { name: "분석하기" }).click();
+
+  // ③ 결과 초안: AI에게 이 앱의 이름으로 대화를 보냈다
+  await expect(dialog.getByText("결과 초안")).toBeVisible();
+  const body = sent[0]?.postData() ?? "";
+  expect(body).toContain("서하: 왔어? 오늘 좀 늦었네.");
+  expect(body).toContain("나: 바다 또 가자");
+  await dialog
+    .getByRole("textbox", { name: "지금까지의 이야기 1번째 줄 고치기" })
+    .fill("둘이 강릉 바다에 다녀왔다");
+  await dialog.getByRole("button", { name: "빼기" }).nth(2).click();
+  await expect(dialog.getByRole("button", { name: "되살리기" })).toHaveCount(1);
+  await dialog.getByRole("radio", { name: "바꾸기" }).click();
+  await expect(dialog.getByText("지금 적힌 관계·이야기를 지우고 이걸로 바꿔요")).toBeVisible();
+  await dialog.getByRole("radio", { name: "덧붙이기" }).click();
+  await dialog.getByRole("button", { name: "페어에 넣기" }).click();
+
+  // 넣으면 바로 저장되고, 안내가 뜬다
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByText("이야기 1줄을 덧붙였어요. 서하 프로필에도 제안을 넣었어요."),
+  ).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "지금까지의 이야기" })).toHaveValue(
+    /둘이 강릉 바다에 다녀왔다$/,
+  );
+  await expect(page.getByRole("textbox", { name: "관계·지금 상황" })).toHaveValue(
+    /석 달 된 연인이다$/,
+  );
+  await expect(page.getByRole("button", { name: "저장" })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "지금까지의 이야기" })).toHaveValue(
+    /둘이 강릉 바다에 다녀왔다$/,
+  );
+});

@@ -1,4 +1,5 @@
 import "./profiles.css";
+import "./importTalk.css";
 
 export { CharacterEdit } from "./CharacterEdit";
 export { ProfileList } from "./Lists";

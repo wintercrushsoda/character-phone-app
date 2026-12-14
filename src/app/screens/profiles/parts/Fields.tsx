@@ -65,15 +65,18 @@ export function TextArea({
   onChange,
   placeholder,
   height,
+  flash = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   height: number;
+  /** 방금 바뀐 칸: 포인트 색 테두리를 잠깐 두른다 (대화 가져오기 I1) */
+  flash?: boolean;
 }) {
   return (
-    <div className="pf-box glass-widget">
+    <div className="pf-box glass-widget" data-flash={flash || undefined}>
       <textarea
         className="pf-area"
         aria-label={label}

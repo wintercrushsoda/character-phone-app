@@ -1,7 +1,15 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!dist", "!dist-quick", "!.wrangler", "!test-results", "!playwright-report"]
+    "includes": [
+      "**",
+      "!dist",
+      "!dist-quick",
+      "!.wrangler",
+      "!test-results",
+      "!playwright-report",
+      "!tools/text-extraction"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

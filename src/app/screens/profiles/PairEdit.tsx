@@ -8,6 +8,7 @@ import {
   useActions,
   useNow,
 } from "@app/state";
+import { phoneColorVars } from "@app/theme";
 import { downloadText, Icon, useToast } from "@app/ui";
 import { actsOn } from "@core/acts";
 import { exportText, messagesOf, roomsOf } from "@core/chat";
@@ -18,6 +19,8 @@ import { PushPairCard } from "../push";
 import { COPY } from "./copy";
 import { Face, NO_PHONE_TINT, PERSONA_TINT } from "./parts/Face";
 import { Section, Segmented, TextArea, TextField } from "./parts/Fields";
+import { ImportEntry, useImportTalk } from "./parts/ImportEntry";
+import { ImportTalk } from "./parts/ImportTalk";
 import { Missing, Page, SaveButton } from "./parts/Page";
 import { Sheet, type SheetAction } from "./parts/Sheet";
 import { useEditor } from "./useEditor";
@@ -73,6 +76,16 @@ function PairForm({ data, pair }: { data: AccountData; pair: Pair }) {
   const charColors = phone?.colors ?? colorsOfCharacter(data, draft.characterId) ?? NO_PHONE_TINT;
   const talks = draft.initiative !== "off";
   const quietOn = draft.quietFrom >= 0;
+  // 다른 곳 대화 가져오기 (시안 I1·I2)
+  const imp = useImportTalk({
+    pair,
+    character,
+    now: { relationship: draft.relationship, memory: draft.memory },
+    setText: (next) => {
+      set("relationship", next.relationship);
+      set("memory", next.memory);
+    },
+  });
 
   const save = () => {
     actions.savePair({
@@ -162,7 +175,19 @@ function PairForm({ data, pair }: { data: AccountData; pair: Pair }) {
       backLabel={T.back}
       onBack={() => guard(() => goBack(homeHref))}
       action={<SaveButton label={COPY.save} on={dirty} onSave={save} />}
-      sheet={sheet && <Sheet spec={sheet} onClose={close} />}
+      sheet={
+        sheet ? (
+          <Sheet spec={sheet} onClose={close} />
+        ) : imp.open ? (
+          <ImportTalk
+            character={charName}
+            me={meName}
+            colors={charColors}
+            onPut={imp.put}
+            onClose={() => imp.setOpen(false)}
+          />
+        ) : null
+      }
     >
       {/* 누구와 누구: 사진을 눌러 바꾼다 */}
       <div className="pf-hero">
@@ -227,25 +252,31 @@ function PairForm({ data, pair }: { data: AccountData; pair: Pair }) {
         <p className="pf-hero-sub">{T.sub(phone?.name ?? null, rooms.length)}</p>
       </div>
 
-      {/* 둘의 이야기 */}
-      <Section far title={T.relationship} hint={T.relationshipHint}>
-        <TextArea
-          label={T.relationship}
-          value={draft.relationship}
-          height={104}
-          placeholder={T.relationshipPlaceholder}
-          onChange={(v) => set("relationship", v)}
-        />
-      </Section>
-      <Section title={T.memory} hint={T.memoryHint}>
-        <TextArea
-          label={T.memory}
-          value={draft.memory}
-          height={124}
-          placeholder={T.memoryPlaceholder}
-          onChange={(v) => set("memory", v)}
-        />
-      </Section>
+      {/* 둘의 이야기 (폰 색: 대화 가져오기의 포인트 색) */}
+      <div style={{ ...phoneColorVars(charColors), display: "contents" }}>
+        <Section far title={T.relationship} hint={T.relationshipHint}>
+          <TextArea
+            label={T.relationship}
+            value={draft.relationship}
+            height={104}
+            placeholder={T.relationshipPlaceholder}
+            flash={imp.flash.relationship}
+            onChange={(v) => set("relationship", v)}
+          />
+        </Section>
+        <Section title={T.memory}>
+          <TextArea
+            label={T.memory}
+            value={draft.memory}
+            height={124}
+            placeholder={T.memoryPlaceholder}
+            flash={imp.flash.memory}
+            onChange={(v) => set("memory", v)}
+          />
+          <p className="pf-hint">{T.memoryHint}</p>
+          <ImportEntry onOpen={() => imp.setOpen(true)} notice={imp.notice} />
+        </Section>
+      </div>
       <section className="pf-section">
         <TextField
           label={T.greeting}
