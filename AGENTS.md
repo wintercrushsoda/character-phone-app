@@ -66,7 +66,7 @@ Node 22.19 이상(`.nvmrc`). 처음 한 번 `npm ci`.
 
 ## 원본의 새 버전 합치기
 
-이 저장소가 Deploy 버튼으로 만든 복사본이면, GitHub Actions의 "새 버전 받기"는 **직접 고친 코드를 덮어쓴다.** 코드를 고친 뒤에는 그 대신 git으로 합친다.
+보통은 GitHub Actions의 "새 버전 받기"가 한다. `scripts/update.sh`가 원본의 "지난번 받은 버전 → 새 버전" 바뀐 부분만 3-way로 얹고, 받은 원본 버전을 `.github/upstream-version`에 적는다. 원본과 같은 줄을 고쳐 멈췄을 때만 사람 대신 아래처럼 직접 합친다.
 
 ```sh
 git remote add upstream https://github.com/wintercrushsoda/character-phone-app.git  # 처음 한 번
@@ -77,3 +77,5 @@ git merge upstream/main          # 처음이라 "unrelated histories"가 나오�
 - 충돌이 나면 사람이 고친 부분을 살리는 쪽으로 풀고, 어떻게 풀었는지 알린다.
 - `wrangler.jsonc`의 `"name"`은 지금 값 그대로 둔다.
 - 합친 뒤 `npm ci && npm run check && npm run build`.
+- 다 합쳤으면 `git rev-parse upstream/main > .github/upstream-version` 로 받은 버전을 적어 둔다. 다음 "새 버전 받기"가 여기서부터 이어 받는다.
+- `.github/workflows/update.yml`이 원본과 다르면(옛날에 설치한 복사본) 원본 것으로 바꾸자고 사람에게 알린다. 자동 작업 파일이라 "새 버전 받기"로는 바뀌지 않는다.
