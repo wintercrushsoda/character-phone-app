@@ -14,6 +14,7 @@ import { PushSettingsRow } from "../push";
 import { COPY } from "./copy";
 import { KeyField } from "./KeyField";
 import { LimitSettings } from "./LimitSettings";
+import { ManageSettings } from "./ManageSettings";
 
 const IDS: ProviderId[] = ["claude", "gemini"];
 
@@ -169,6 +170,9 @@ export function AiSettings({ onBack }: { onBack: () => void }) {
             ))}
           </div>
           <p className="st-hint">{COPY.depthHint[s.depth]}</p>
+
+          {/* 관리: 새 버전 확인(D-08) · 진단 정보 복사(D-07) · 기본값으로 되돌리기(D-09) */}
+          <ManageSettings />
 
           <p className="st-note">
             <Icon name="lock" size={16} stroke={1.8} />

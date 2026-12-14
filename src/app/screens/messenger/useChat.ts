@@ -1,3 +1,4 @@
+import { noteError } from "@app/diag";
 import { useAccountData, useActions, useReadAccount, useReplySource } from "@app/state";
 import { readySound, useToast } from "@app/ui";
 import { AiError, type AiErrorKind, errorKindOf } from "@core/ai";
@@ -235,7 +236,10 @@ export function useChat(pairId: PairId, roomId: RoomId) {
         }
       } catch (e) {
         // 멈추기·나가기로 끊긴 것은 오류가 아니다. 그 밖에는 받던 글을 버리고 안내 카드를 띄운다
-        if (!stopped()) setError(errorKindOf(e));
+        if (!stopped()) {
+          noteError("답장", e);
+          setError(errorKindOf(e));
+        }
       } finally {
         if (job.current === j) {
           job.current = null;

@@ -8,6 +8,7 @@ import {
   modelToSend,
   parseAiSettings,
   pickedModel,
+  resetAiChoices,
 } from "./settings";
 
 describe("AI 설정", () => {
@@ -142,5 +143,24 @@ describe("Gemini", () => {
       "gemini-4-neon-preview",
     ]);
     expect(list[0]?.label).toBe("GEMINI-4-CARBON");
+  });
+});
+
+describe("resetAiChoices", () => {
+  it("모델·직접 입력·생각 깊이만 처음으로, 키와 회사는 그대로", () => {
+    const s = {
+      ...DEFAULT_AI_SETTINGS,
+      provider: "gemini" as const,
+      keys: { claude: "", gemini: "g-key" },
+      model: { claude: "x", gemini: "y" },
+      custom: { claude: "c", gemini: "d" },
+      depth: "deep" as const,
+    };
+    const r = resetAiChoices(s);
+    expect(r.provider).toBe("gemini");
+    expect(r.keys).toEqual(s.keys);
+    expect(r.model).toEqual(DEFAULT_AI_SETTINGS.model);
+    expect(r.custom).toEqual(DEFAULT_AI_SETTINGS.custom);
+    expect(r.depth).toBe("normal");
   });
 });

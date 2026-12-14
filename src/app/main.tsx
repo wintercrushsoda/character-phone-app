@@ -1,3 +1,4 @@
+import { trapErrors, watchUpdates } from "@app/diag";
 import {
   applyInstallHead,
   INSTALL_ENABLED,
@@ -16,6 +17,11 @@ import { App } from "./App";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html에 #root가 없어요");
+
+// 잡지 못한 오류를 진단 정보용으로 기억 (D-07)
+trapErrors();
+// 내 서버에 새 버전이 올라왔는지 가끔 확인 (D-08)
+watchUpdates();
 
 // 알림을 눌러 들어왔으면 그 대화방을 열 준비, 알림 구독은 조용히 새로 고침 (I-06)
 takeChatLink();

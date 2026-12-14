@@ -19,6 +19,15 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   fetched: { claude: [], gemini: [] },
 };
 
+/**
+ * 기본값으로 되돌리기 (D-09): 모델·직접 입력·생각 깊이만 처음으로.
+ * 키와 고른 회사는 그대로 둔다. 회사를 바꾸면 키가 있는 회사를 두고 답장이 멈출 수 있어서다.
+ */
+export function resetAiChoices(s: AiSettings): AiSettings {
+  const d = DEFAULT_AI_SETTINGS;
+  return { ...s, model: { ...d.model }, custom: { ...d.custom }, depth: d.depth };
+}
+
 /** 그 회사에서 고를 수 있는 모델 (정해 둔 목록, 없으면 받아 온 목록) */
 export function modelsOf(s: AiSettings, p: ProviderId): ModelOption[] {
   const fixed = PROVIDERS[p].models;

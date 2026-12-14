@@ -34,4 +34,5 @@ export {
   modelToSend,
   parseAiSettings,
   pickedModel,
+  resetAiChoices,
 } from "./settings";

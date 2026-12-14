@@ -27,7 +27,9 @@ jobs:
           curl -fsSL "https://codeload.github.com/$UPSTREAM/tar.gz/refs/heads/main" \
             | tar xz -C "$RUNNER_TEMP/up" --strip-components=1
           # .github 은 건드리지 않는다 (자동 작업 파일은 이 방법으로 바꿀 수 없다)
-          rsync -a --delete --exclude .git --exclude .github "$RUNNER_TEMP/up/" ./
+          # src/custom-apps/ 안의 내 앱은 지우지 않는다. 원본에 있는 파일(안내문·예시 앱)만 새것으로 바뀐다.
+          rsync -a --delete --exclude .git --exclude .github \
+            --filter 'P /src/custom-apps/**' "$RUNNER_TEMP/up/" ./
           # Worker 이름을 되돌려 놓는다. 이름이 바뀌면 새 Worker가 생겨 데이터가 안 보인다.
           sed -i -E "0,/\"name\": *\"[^\"]+\"/s//\"name\": \"$NAME\"/" wrangler.jsonc
       - name: 바뀐 것이 있으면 올리기

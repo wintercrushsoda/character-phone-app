@@ -164,9 +164,14 @@ test("② 내 서버 화면: 설치 비밀번호(E1) → 기기(E4) → 새 기�
   const owner = await (await browser.newContext({ baseURL: ORIGIN })).newPage();
   const fresh = await (await browser.newContext({ baseURL: ORIGIN })).newPage();
 
-  // E1: 등록 전이면 폰 관리 대신 설치 비밀번호
+  // E1: 등록 전이면 폰 관리 대신 설치 비밀번호.
+  // 서버에 기기가 하나도 없으면(이 시험을 혼자 돌릴 때) PC는 먼저 QR(E0)을 보인다 → 이 컴퓨터에서 먼저
   await owner.goto("/");
-  await expect(owner.getByRole("heading", { name: "설치 비밀번호" })).toBeVisible();
+  const e1 = owner.getByRole("heading", { name: "설치 비밀번호" });
+  const here = owner.getByRole("button", { name: "이 컴퓨터에서 먼저 할게요" });
+  await expect(e1.or(here)).toBeVisible();
+  if (await here.isVisible()) await here.click();
+  await expect(e1).toBeVisible();
   await expect(owner.getByText("1 / 3")).toBeVisible();
   const field = owner.getByLabel("설치 비밀번호");
   await field.fill("틀린-비밀번호");
@@ -549,4 +554,57 @@ test("② 내 서버 화면: 폰 하나 설치 (E6) — 그 폰 이름·아이�
   await expect(page.locator(".pm-title")).toHaveText(name, { timeout: 10000 });
   await ctx.setOffline(false);
   await ctx.close();
+});
+
+test("② 내 서버 화면: 설정 관리 — 새 버전 확인 · 진단 정보 복사(키 없음) · 기본값으로 되돌리기 (D-07~D-09)", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: ORIGIN });
+  await registerThisBrowser(page);
+  await page.goto("/");
+  // 바꿔 둔 설정 (되돌리기 확인용)
+  await page.evaluate(() => {
+    localStorage.setItem("cp:ui:theme", "light");
+    localStorage.setItem(
+      "cp:ui:menu-layout",
+      JSON.stringify({ menu: { order: [], hidden: ["backup"] } }),
+    );
+  });
+  await page.goto("/settings/ai/");
+  await expect(page.getByText("관리", { exact: true })).toBeVisible();
+
+  // 새 버전 확인: 서버의 첫 화면이 그대로면 "최신"
+  await page.getByRole("button", { name: /새 버전 확인/ }).click();
+  await expect(page.getByText("지금이 최신 버전이에요")).toBeVisible();
+  // 새로 배포된 것처럼 첫 화면의 시작 스크립트 이름을 바꾸면 "새 버전 있어요"
+  await page.route(`${ORIGIN}/`, async (route) => {
+    const res = await route.fetch();
+    const html = (await res.text()).replace(/\/assets\/index-[^"]+\.js/, "/assets/index-NEW.js");
+    await route.fulfill({ response: res, body: html });
+  });
+  await page.getByRole("button", { name: /새 버전 확인/ }).click();
+  await expect(page.getByRole("button", { name: /새 버전이 있어요/ })).toBeVisible();
+  await page.unroute(`${ORIGIN}/`);
+
+  // 진단 정보: 버전·서버 상태가 들어가고 키는 없다
+  await page.getByRole("button", { name: /진단 정보 복사/ }).click();
+  await expect(page.getByText("진단 정보를 복사했어요. 키는 들어 있지 않아요")).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("[캐릭터 폰 진단 정보]");
+  expect(text).toContain("서버: 내 서버에 연결됨");
+  expect(text).toMatch(/버전: [0-9a-f]{7}|버전: dev/);
+  expect(text).not.toMatch(/sk-ant-|AIza/);
+
+  // 기본값으로 되돌리기: 취소하면 그대로, 되돌리면 테마·메뉴 순서가 처음으로
+  await page.getByRole("button", { name: "기본값으로 되돌리기" }).click();
+  const ask = page.getByRole("alertdialog");
+  await expect(ask).toContainText("AI 키는 그대로예요");
+  await ask.getByRole("button", { name: "취소" }).click();
+  expect(await page.evaluate(() => localStorage.getItem("cp:ui:theme"))).toBe("light");
+  await page.getByRole("button", { name: "기본값으로 되돌리기" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "되돌리기" }).click();
+  await expect(page.getByText("기본값으로 되돌렸어요")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("cp:ui:theme"))).toBe("auto");
+  expect(await page.evaluate(() => localStorage.getItem("cp:ui:menu-layout"))).toBeNull();
 });

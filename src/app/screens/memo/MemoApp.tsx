@@ -1,4 +1,5 @@
 import { askMemoNote } from "@app/ai";
+import { noteError } from "@app/diag";
 import { Presence, StatusBar, usePresence } from "@app/shell";
 import { useAccountData, useActions, useBackLayer } from "@app/state";
 import { Avatar, EmptyState, Icon, useToast } from "@app/ui";
@@ -139,6 +140,7 @@ export function MemoApp({
     } catch (e) {
       if (ctrl.signal.aborted) return;
       setNote(null);
+      noteError("메모", e);
       toast(NOTE_ERROR[errorKindOf(e)]);
     } finally {
       if (ask.current === ctrl) {

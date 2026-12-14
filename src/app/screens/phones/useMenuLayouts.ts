@@ -32,3 +32,12 @@ export function useMenuLayouts() {
   };
   return { layouts, save };
 }
+
+/** 기본값으로 되돌리기 (D-09): 메뉴·꾸미기 창의 순서·숨김을 처음으로 */
+export function resetMenuLayouts() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // 막힌 브라우저에서는 지울 것도 없다
+  }
+}

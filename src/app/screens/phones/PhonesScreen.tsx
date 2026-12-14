@@ -1,5 +1,6 @@
 import { useBackupStatus } from "@app/backup";
 import { DEVICES_ENABLED } from "@app/devices";
+import { useUpdateReady } from "@app/diag";
 import { INSTALL_ENABLED, useInstalledList } from "@app/install";
 import { Wallpaper } from "@app/shell";
 import {
@@ -119,6 +120,7 @@ export function PhonesScreen({
   const notYet = () => toast(NOT_YET);
   const backup = useBackupStatus(now);
   const installedIds = useInstalledList();
+  const updateReady = useUpdateReady();
   const pick = (fn: () => void) => () => {
     setSheet(null);
     fn();
@@ -152,6 +154,9 @@ export function PhonesScreen({
       id: "settings",
       icon: "sliders",
       label: "설정",
+      // 내 서버에 새 버전이 올라왔으면 백업처럼 빨간 점 (D-08)
+      value: updateReady ? "새 버전" : undefined,
+      alert: updateReady,
       onPick: pick(() => navigate(aiSettingsHref)),
     },
   ];
