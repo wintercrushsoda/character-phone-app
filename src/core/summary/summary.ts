@@ -17,6 +17,8 @@ export interface LockNotice {
 export interface PhoneSummary {
   phone: Phone;
   pairCount: number;
+  /** 폰 목록 이름 밑 한 줄: "서하 × 나", 둘 이상이면 "서하 × 나 외 1", 없으면 "아직 페어 없음" */
+  pairLabel: string;
   /** "캐릭터와 함께한 지". 페어가 없으면 null */
   togetherLabel: string | null;
   /** D+ 숫자 */
@@ -58,17 +60,30 @@ export function summarizePhone(data: AccountData, phone: Phone, now: Timestamp):
 
   const first = pairs[0];
   const firstName = first && data.characters.find((c) => c.id === first.characterId)?.name;
+  const firstMe = first && data.personas.find((p) => p.id === first.personaId)?.name;
   const today = startOfDay(now);
 
   return {
     phone,
     pairCount: pairs.length,
+    pairLabel: pairLabelOf(firstName, firstMe, pairs.length),
     togetherLabel: firstName ? `${withAnd(firstName)} 함께한 지` : null,
     days: first ? daysTogether(first.startedAt, now) : 0,
     unread: unreadList.length,
     notice,
     todayCount: messages.filter((m) => m.sentAt >= today && m.sentAt <= now).length,
   };
+}
+
+/** "캐릭터 × 나 (외 n)". 이름이 비어 있으면 있는 쪽만 */
+export function pairLabelOf(
+  character: string | undefined,
+  me: string | undefined,
+  count: number,
+): string {
+  if (count === 0) return "아직 페어 없음";
+  const names = [character, me].filter((n) => n?.trim()).join(" × ") || "이름 없는 페어";
+  return count > 1 ? `${names} 외 ${count - 1}` : names;
 }
 
 export function findPhone(data: AccountData, id: string): Phone | undefined {

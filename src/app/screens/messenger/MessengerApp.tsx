@@ -1,7 +1,9 @@
+import { useCommonImage } from "@app/photos";
 import { ChatPhoto, usePresence } from "@app/shell";
 import { useAccountData, useActions, useBackLayer } from "@app/state";
+import { kakaoAttrs, kakaoVars } from "@app/theme";
 import { roomsOf } from "@core/chat";
-import { chatColorsOf, chatThemeOf, chatVars, isLight } from "@core/themes";
+import { chatColorsOf, chatThemeOf, chatVars, isLight, kakaoLookOf } from "@core/themes";
 import type { PairId, Phone, RoomId, Timestamp } from "@core/types";
 import { type CSSProperties, useRef, useState } from "react";
 import { COPY } from "./copy";
@@ -52,13 +54,17 @@ export function MessengerApp({
   const theme = chatThemeOf(phone);
   const colors = chatColorsOf(theme);
   const photo = theme.photo;
+  // 카카오톡 테마 파일에서 불러온 그림 모양 (말풍선 그림 · 바탕 그림 · 기본 프로필)
+  const kakao = kakaoLookOf(theme);
+  const kakaoBg = useCommonImage(kakao?.bgImageId);
   const look = photo ? "dark" : colors ? (isLight(colors.bg) ? "light" : "dark") : undefined;
 
   return (
     <div
       className="ms chat-theme"
       data-chat={open !== null}
-      style={chatVars(colors, !!photo) as CSSProperties}
+      {...kakaoAttrs(kakao, kakaoBg)}
+      style={{ ...(chatVars(colors, !!photo) as CSSProperties), ...kakaoVars(kakao, kakaoBg) }}
     >
       <div
         inert={open !== null}

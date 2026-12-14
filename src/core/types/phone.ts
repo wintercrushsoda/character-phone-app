@@ -104,10 +104,44 @@ export interface ChatColors {
   radius: number;
 }
 
+/**
+ * 카카오톡 테마의 말풍선 그림 한 장. 그림은 작아서 data: 주소로 테마 안에 둔다.
+ * w·h·capX·capY·inset은 모두 pt(화면 px). 그림은 scale배 크기로 들어 있다.
+ */
+export interface KakaoBubble {
+  src: string;
+  w: number;
+  h: number;
+  /** 가로·세로로 늘어나는 한 줄의 자리 (왼쪽·위에서) */
+  capX: number;
+  capY: number;
+  /** 말풍선 가장자리에서 글자까지: 위 · 왼쪽 · 아래 · 오른쪽 */
+  inset: [number, number, number, number];
+}
+
+/** 카카오톡 테마에서 가져온 그림 모양 (색만으로는 안 되는 것) */
+export interface KakaoLook {
+  /** 대화방 바탕 그림 (프로필 사진과 같은 공용 사진 칸의 번호. 커서 테마 안에 두지 않는다) */
+  bgImageId?: string;
+  me?: KakaoBubble;
+  /** 이어지는 내 말풍선 (없으면 me) */
+  meGroup?: KakaoBubble;
+  other?: KakaoBubble;
+  otherGroup?: KakaoBubble;
+  meInk?: string;
+  otherInk?: string;
+  /** 입력창 바탕 색 */
+  inputBg?: string;
+  /** 사진 없는 사람의 기본 프로필 그림 (data: 주소) */
+  profile?: string;
+}
+
 /** 테마 파일(.ktheme)에서 불러온 채팅방 테마 */
 export interface ImportedChatTheme extends ChatColors {
   id: string;
   name: string;
+  /** 말풍선·바탕 그림 (그림을 못 읽었으면 없음, 색만 쓴다) */
+  kakao?: KakaoLook;
 }
 
 /** 채팅방 배경 사진 (시안 M4). 말풍선 색은 테마를 그대로 따른다 */

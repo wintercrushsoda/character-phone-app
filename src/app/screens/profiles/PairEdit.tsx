@@ -180,6 +180,7 @@ function PairForm({ data, pair }: { data: AccountData; pair: Pair }) {
           <Sheet spec={sheet} onClose={close} />
         ) : imp.open ? (
           <ImportTalk
+            target={`pair:${pair.id}`}
             character={charName}
             me={meName}
             colors={charColors}

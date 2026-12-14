@@ -1,4 +1,4 @@
-import { addPhotos, pickImages, usePhotos, usePhotoUrl } from "@app/photos";
+import { pickImages, usePhotos, usePhotoTrials, usePhotoUrl } from "@app/photos";
 import { Wallpaper } from "@app/shell";
 import { goBack, homeHref, useAccountData, useActions, useNow } from "@app/state";
 import { phoneColorVars } from "@app/theme";
@@ -63,6 +63,8 @@ function WallpaperForm({ phone }: { phone: Phone }) {
   const { draft, set, dirty, sheet, close, guard } = useEditor(saved);
   const [target, setTarget] = useState<Target>("both");
   const photos = newestFirst(usePhotos(phone.id) ?? []);
+  // 다른 앨범에서 넣어 본 사진: 저장할 때 쓴 것만 남는다
+  const trials = usePhotoTrials(phone.id);
   // 사진 맞추기 중: 고른 사진과, 취소하면 돌아갈 값
   const [crop, setCrop] = useState<{
     photo: PhotoMeta;
@@ -117,11 +119,11 @@ function WallpaperForm({ phone }: { phone: Phone }) {
     setCrop(null);
     toast(T.putDone(target === "both" ? T.lockHome : target === "lock" ? T.lock : T.home));
   };
-  /** 다른 앨범에서 한 장: 사진첩에 넣고, 잠금·홈이면 맞추기 화면, 바깥 배경이면 바로 고름 */
+  /** 다른 앨범에서 한 장: 넣어 보기로 넣고, 잠금·홈이면 맞추기 화면, 바깥 배경이면 바로 고름 */
   const otherAlbum = async (to: "wall" | "outside" = "wall") => {
     const [file] = await pickImages(false);
     if (!file) return;
-    const [added] = await addPhotos(phone.id, [file]).catch(() => []);
+    const added = await trials.add(file);
     if (!added) return toast(T.photoFailed);
     if (to === "outside") set("outside", photoWallKey(added.id));
     else openCrop(added);
@@ -140,6 +142,12 @@ function WallpaperForm({ phone }: { phone: Phone }) {
         homeFit: isPhoto(draft.home) ? draft.homeFit : undefined,
       },
     });
+    // 넣어 보기만 하고 안 쓴 사진은 사진첩에 남기지 않는다
+    trials.settle(
+      [draft.lock, draft.home, ownOutside ? draft.outside : ""]
+        .filter(isPhoto)
+        .map((k) => k.slice("photo:".length)),
+    );
     toast(T.saved);
   };
 

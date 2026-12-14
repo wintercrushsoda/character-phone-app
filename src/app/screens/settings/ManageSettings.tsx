@@ -8,12 +8,14 @@ import {
 import { useBackupStatus } from "@app/backup";
 import { applyUpdate, checkForUpdate, copyText, makeDiagnostics, useUpdateReady } from "@app/diag";
 import { usePushState } from "@app/push";
-import { useAccountData } from "@app/state";
+import { backupHref, navigate, useAccountData } from "@app/state";
 import { setThemeMode } from "@app/theme";
 import { Icon, useToast } from "@app/ui";
 import { pickedModel, resetAiChoices } from "@core/ai";
 import { DEFAULT_LIMIT_CHOICE } from "@core/budget";
 import { useEffect, useRef, useState } from "react";
+import { BACKUP_COPY } from "../backup";
+import { ReopenGuideRow } from "../guide";
 import { resetMenuLayouts } from "../phones";
 import { COPY } from "./copy";
 
@@ -21,7 +23,7 @@ const T = COPY.manage;
 
 /**
  * 관리 묶음 (설정 맨 아래, 그 밑은 이용 안내의 "정보" 묶음). 기존 설정 줄 모양 그대로:
- * 새 버전 확인(D-08, 버전 숫자는 정보 묶음 몫) · 진단 정보 복사(D-07) · 기본값으로 되돌리기(D-09, 한도 끄기와 같은 확인 창).
+ * 길잡이 다시 열기(W1·W2) ·  * 새 버전 확인(D-08, 버전 숫자는 정보 묶음 몫) · 진단 정보 복사(D-07) · 기본값으로 되돌리기(D-09, 한도 끄기와 같은 확인 창).
  */
 export function ManageSettings() {
   const toast = useToast();
@@ -77,6 +79,19 @@ export function ManageSettings() {
     <>
       <span className="st-label">{T.title}</span>
       <div className="st-manage st-glass">
+        {/* 백업(내보내기·불러오기). 폰 안 설정의 "백업은 앱 설정에서"가 가리키는 곳 */}
+        <button type="button" className="st-manage-row" onClick={() => navigate(backupHref)}>
+          <span className="st-tile" aria-hidden="true">
+            <Icon name="export" size={18} stroke={1.8} />
+          </span>
+          <span className="st-row-label">{T.backup}</span>
+          <span className="st-manage-value num" data-new={backup.over}>
+            {backup.over && <span className="st-manage-dot" aria-hidden="true" />}
+            {BACKUP_COPY.menuValue(backup.days)}
+            <Icon name="chevronRight" size={14} stroke={2.4} />
+          </span>
+        </button>
+        <ReopenGuideRow />
         <button type="button" className="st-manage-row" onClick={() => void onVersion()}>
           <span className="st-tile" aria-hidden="true">
             <Icon name="info" size={18} stroke={1.8} />

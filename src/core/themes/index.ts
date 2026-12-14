@@ -9,6 +9,7 @@ export {
   DEFAULT_MINE,
   IMPORTED_MAX,
   isLight,
+  kakaoLookOf,
   MINE_BGS,
   MINE_MES,
   MINE_OTHERS,
@@ -19,8 +20,8 @@ export {
   RADIUS_MAX,
   RADIUS_MIN,
 } from "./chatTheme";
-export type { KthemeCss } from "./ktheme";
-export { cssBlocks, imageCandidates, readKthemeCss, toHex } from "./ktheme";
+export type { Insets, KthemeCss, KthemeImage } from "./ktheme";
+export { cssBlocks, imageCandidates, imageSpec, insetsOf, readKthemeCss, toHex } from "./ktheme";
 export type { PhoneTheme } from "./phoneTheme";
 export {
   ACCENTS,

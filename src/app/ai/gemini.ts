@@ -1,7 +1,5 @@
 import {
   AiError,
-  type ChatPrompt,
-  type Depth,
   GEMINI_BASE,
   geminiBody,
   geminiErrorKind,
@@ -9,7 +7,10 @@ import {
   type ModelOption,
   readGeminiChunk,
 } from "@core/ai";
+import type { TokenCounts } from "@core/types";
+import { readGeminiUsage } from "@core/usage";
 import { proxyBase, SERVER_MODE } from "./mode";
+import type { StreamOpts } from "./types";
 
 /**
  * ① 바로 쓰기: 화면에서 Gemini에 바로 보낸다. 키는 주소가 아니라 머리글(x-goog-api-key)에 넣는다.
@@ -43,14 +44,7 @@ export async function checkGemini(key: string): Promise<ModelOption[]> {
 }
 
 /** 답장 받기 (A-04). 서버가 보내는 조각(SSE)을 한 줄씩 읽어 글을 이어 붙인다 */
-export async function streamGemini(opts: {
-  key: string;
-  model: string;
-  depth: Depth;
-  prompt: ChatPrompt;
-  signal: AbortSignal;
-  onText: (soFar: string) => void;
-}): Promise<string> {
+export async function streamGemini(opts: StreamOpts): Promise<string> {
   const res = await call(
     opts.key,
     `/models/${encodeURIComponent(opts.model)}:streamGenerateContent?alt=sse`,
@@ -66,6 +60,8 @@ export async function streamGemini(opts: {
   let buffer = "";
   let text = "";
   let blocked = false;
+  // 사용량은 조각마다 지금까지의 합계로 온다. 마지막 것을 쓴다
+  let usage: TokenCounts | null = null;
   const take = (line: string) => {
     if (!line.startsWith("data:")) return;
     let chunk: unknown;
@@ -75,6 +71,7 @@ export async function streamGemini(opts: {
       return;
     }
     const got = readGeminiChunk(chunk);
+    usage = readGeminiUsage((chunk as { usageMetadata?: unknown } | null)?.usageMetadata) ?? usage;
     if (got.blocked) blocked = true;
     if (got.text) {
       text += got.text;
@@ -95,6 +92,7 @@ export async function streamGemini(opts: {
     if (opts.signal.aborted) throw e;
     throw new AiError("offline");
   }
+  if (usage) opts.onUsage?.(opts.model, usage);
   if (blocked) throw new AiError("refused");
   return text;
 }

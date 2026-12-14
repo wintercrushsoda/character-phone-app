@@ -19,7 +19,7 @@ export interface CustomAppProps {
 export interface CustomApp {
   /** 홈 화면 아이콘 아래 이름 (짧게, 4~5글자) */
   name: string;
-  /** 아이콘: 이모지 한 개("💧") 또는 기본 아이콘 이름("heart") */
+  /** 아이콘: 앱 아이콘 세트 그림 이름("water", "heart", "star" …) 또는 이모지 한 개("🌤") */
   icon: string | IconName;
   /** 앱 화면 위쪽 큰 제목. 비우면 name을 쓴다 */
   title?: string;

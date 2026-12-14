@@ -7,6 +7,7 @@ import {
   savePairChat,
   savePhone,
   savePhoneMemos,
+  saveUsage,
 } from "./store";
 
 export {
@@ -19,6 +20,7 @@ export {
   savePairChat,
   savePhone,
   savePhoneMemos,
+  saveUsage,
 } from "./store";
 
 /** ① 바로 쓰기: 이 브라우저 안에만 저장한다. 서버가 없다. */
@@ -45,6 +47,9 @@ export function createLocalBackend(): Backend {
     },
     async savePhoneMemos(phoneId, memos) {
       savePhoneMemos(phoneId, memos);
+    },
+    async saveUsage(days, limit) {
+      saveUsage(days, limit);
     },
     async replaceAll(data) {
       // 사진 목록은 이 기기 IndexedDB가 곧 목록이라 따로 적을 것이 없다

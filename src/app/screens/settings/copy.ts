@@ -6,7 +6,14 @@ import type { AiErrorKind, Depth, ProviderId } from "@core/ai";
  */
 export const COPY = {
   back: "뒤로",
-  title: "설정",
+  title: "앱 설정",
+  /** 범위 알약과 폰 설정 가는 길 (시안 S3) */
+  scope: "모든 폰에 똑같이 적용",
+  way: {
+    title: "폰마다 다른 설정은 폰 안에서",
+    body: "배경 · 잠금 · 알림음 · 담긴 페어",
+    go: (name: string) => `${name} 설정 열기 ›`,
+  },
   /** 먼저 톡 하루 한도 (I-07, 시안 F1·F2) */
   limits: {
     title: "먼저 톡 하루 한도",
@@ -26,9 +33,64 @@ export const COPY = {
     cancel: "취소",
     off: "끄기",
   },
+  /** AI 사용량 · 비용 한도 (시안 C1·C2) */
+  usage: {
+    row: "AI 사용량 · 한도",
+    rowSub: (money: string, won: string) => `이번 달 ${money} · ${won}`,
+    rowSubTokens: (tokens: string) => `이번 달 ${tokens}`,
+    rowFoot: "대화 화면에는 비용을 보여 주지 않아요. 여기에서만 봐요.",
+    title: "AI 사용량",
+    period: "기간",
+    periods: [
+      ["day", "오늘"],
+      ["month", "이번 달"],
+    ] as const,
+    paid: (won: string) => `${won} · 내 AI 키로 나간 돈`,
+    tokensOnly: "Gemini는 가격을 몰라서 토큰 수만 보여요",
+    ofLimit: (when: string, cap: string, pct: number) => `${when} 한도 ${cap} 중 ${pct}%`,
+    when: { day: "오늘", month: "이번 달" },
+    perTurn: "답장 1번에 평균",
+    perTurnNone: "아직 없어요",
+    where: "어디에 썼나",
+    kinds: { reply: "답장", firstTalk: "먼저 톡", other: "요약·가져오기" },
+    model: (names: string) => `모델: ${names}`,
+    noModel: "아직 쓴 적 없어요",
+    byPair: "페어별 (이번 달)",
+    pairName: (character: string, me: string) => `${character} × ${me}`,
+    noPair: "페어 밖 (가져오기 등)",
+    turns: (n: number) => `${n.toLocaleString("ko-KR")}턴`,
+    emptyPairs: "이번 달에는 아직 쓴 기록이 없어요",
+    limit: "한도",
+    limitOn: "비용 한도",
+    basis: "기준",
+    bases: [
+      ["day", "하루"],
+      ["month", "한 달"],
+    ] as const,
+    amount: "금액 (달러)",
+    amountTokens: "토큰 수",
+    less: "줄이기",
+    more: "늘리기",
+    atLimit: "닿으면",
+    acts: [
+      ["warn", "알림만"],
+      ["stop", "멈추기"],
+    ] as const,
+    actHint: {
+      warn: "80%와 100%에서 한 번씩 알려 주고, 대화는 그대로 이어져요.",
+      stop: "100%가 되면 AI 답장과 먼저 톡을 멈춰요. 내가 보내는 말은 저장돼요. 80%에서 미리 알려 줘요.",
+    },
+    firstTalk: "먼저 톡 하루 한도",
+    firstTalkValue: (on: boolean, perPair: number, total: number) =>
+      on ? `페어 ${perPair} · 전체 ${total}` : "끔",
+    foot: "이 기기에서 센 값이라 실제 청구와 조금 다를 수 있어요. 원은 어림값이에요.",
+    footTokens:
+      "Gemini는 내 키의 가격표를 몰라서 토큰 수로만 세요. 실제 청구와 조금 다를 수 있어요.",
+  },
   /** 관리: 버전·새 버전 알림(D-08) · 진단 정보 복사(D-07) · 기본값으로 되돌리기(D-09) */
   manage: {
     title: "관리",
+    backup: "백업 · 내보내기",
     version: "새 버전 확인",
     check: "확인",
     newVersion: "새 버전이 있어요",
@@ -49,16 +111,14 @@ export const COPY = {
     done: "기본값으로 되돌렸어요",
   },
   /** 화면 테마 (T7) */
-  screen: "화면",
-  theme: "테마",
-  themeLabel: "화면 테마",
+  screen: "앱 밝기",
+  themeLabel: "앱 밝기",
   themes: [
     ["auto", "자동"],
     ["light", "밝게"],
     ["dark", "어둡게"],
   ] as const satisfies readonly (readonly [ThemeMode, string])[],
-  themeNote:
-    "자동은 기기의 밝음·어둠 설정을 따라가요. 잠금화면과 홈 화면은 배경화면 색 그대로예요.",
+  themeNote: "폰 밖 화면(폰 목록·설정)의 밝기예요. 폰 안 색은 폰 설정의 테마가 정해요.",
   ai: "AI",
   lead: "답장을 만들 AI를 고르고 키를 넣어요.",
   provider: "AI 회사",

@@ -3,8 +3,10 @@ import {
   goBack,
   homeHref,
   navigate,
+  openChatNext,
   personaHref,
   phoneHref,
+  phonePairsHref,
   useAccountData,
   useActions,
   useNow,
@@ -13,16 +15,25 @@ import { phoneColorVars } from "@app/theme";
 import { useToast } from "@app/ui";
 import { colorsOfCharacter, PHONE_PALETTES, paletteOf, samePairs } from "@core/profiles";
 import { daysTogether, formatClock, formatLongDate } from "@core/summary";
-import type { AccountData, CharacterId, PersonaId, PhoneColors, PhoneId } from "@core/types";
-import { useState } from "react";
+import type {
+  AccountData,
+  CharacterId,
+  PairId,
+  PersonaId,
+  PhoneColors,
+  PhoneId,
+} from "@core/types";
+import { useCallback, useRef, useState } from "react";
 import { focusPhoneNext } from "../phones/PhonesScreen";
 import { COPY } from "./copy";
 import { EmptyFace } from "./PairNew";
 import { Face, NO_PHONE_TINT, PERSONA_TINT } from "./parts/Face";
 import { Section, TextField } from "./parts/Fields";
+import { useOpenRequest } from "./parts/importSession";
 import { ListSheet } from "./parts/ListSheet";
 import { Page, SaveButton } from "./parts/Page";
 import { Sheet, type SheetSpec } from "./parts/Sheet";
+import { StartChoice, StartFromTalk } from "./parts/StartFromTalk";
 
 const T = COPY.phoneNew;
 const P = COPY.pair;
@@ -50,6 +61,12 @@ function PhoneNewForm({ data }: { data: AccountData }) {
   const [picking, setPicking] = useState<"character" | "persona" | null>(null);
   const [sheet, setSheet] = useState<SheetSpec | null>(null);
   const [made, setMade] = useState<{ id: PhoneId; reused: boolean } | null>(null);
+  /** 대화 파일로 시작하기 창 (시안 N1·N2). 만든 폰 번호를 담아 둔다 */
+  const [fromTalk, setFromTalk] = useState(false);
+  // 진행 알약·끝남 배너를 누르면 대화 파일로 시작 창을 다시 연다 (시안 I3·I4)
+  const openFromTalk = useCallback(() => setFromTalk(true), []);
+  useOpenRequest("new:phone", openFromTalk);
+  const talkPhone = useRef<PhoneId | null>(null);
 
   const character = data.characters.find((c) => c.id === characterId);
   const persona = data.personas.find((p) => p.id === personaId);
@@ -189,7 +206,30 @@ function PhoneNewForm({ data }: { data: AccountData }) {
       colors={colors}
       action={<SaveButton label={COPY.create} on={canMake} onSave={make} />}
       sheet={
-        madeSheet ? (
+        fromTalk ? (
+          <StartFromTalk
+            target={"new:phone"}
+            colors={colors}
+            makePair={({ characterName, ...pair }) => {
+              const id = actions.createPhone({
+                name: name.trim() || T.defaultName(characterName),
+                carrier: "",
+                colors,
+                newPair: pair,
+              });
+              focusPhoneNext(data.phones.length);
+              talkPhone.current = id;
+              return actions.firstPairOf(id) as PairId;
+            }}
+            onClose={() => setFromTalk(false)}
+            onDone={(result, next) => {
+              const id = talkPhone.current;
+              if (!id) return goBack(homeHref);
+              if (next === "chat") openChatNext(id, result.pairId);
+              navigate(next === "chat" ? phoneHref(id) : phonePairsHref(id), { replace: true });
+            }}
+          />
+        ) : madeSheet ? (
           <Sheet spec={madeSheet} onClose={() => goBack(homeHref)} />
         ) : sheet ? (
           <Sheet spec={sheet} onClose={close} />
@@ -228,6 +268,14 @@ function PhoneNewForm({ data }: { data: AccountData }) {
         <p className="pf-hero-title pf-hero-title--phone">{phoneName || T.newPhone}</p>
         <p className="pf-hero-sub">{T.nameUnder}</p>
       </div>
+
+      {!character && (
+        <StartChoice
+          colors={colors}
+          onFile={() => setFromTalk(true)}
+          onSelf={() => setPicking("character")}
+        />
+      )}
 
       {/* 첫 페어: 캐릭터와 나 */}
       <Section far title={T.firstPair} hint={pairHint}>

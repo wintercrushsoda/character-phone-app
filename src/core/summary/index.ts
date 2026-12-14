@@ -1,5 +1,5 @@
 export type { LockNotice, PhoneSummary } from "./summary";
-export { findPhone, summarizePhone } from "./summary";
+export { findPhone, pairLabelOf, summarizePhone } from "./summary";
 export {
   daysTogether,
   formatAgo,

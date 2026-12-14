@@ -1,0 +1,417 @@
+/* 대화 파일로 시작하기 (시안 N1 모바일 · N2 PC) · 가져오기 확인 단계의 모델 고르기 */
+
+/* ① 넣기: 찾은 캐릭터 이름 안내 */
+.it-found {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.it-found[data-found="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text-strong);
+}
+
+/* ② 확인: 모델별 값 */
+.it-models {
+  padding: 4px 0;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.it-model {
+  height: 46px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.it-model + .it-model {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+
+.it-model-dot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--w30);
+  transition: box-shadow 150ms ease-out;
+}
+
+.it-model[aria-checked="true"] .it-model-dot {
+  box-shadow: inset 0 0 0 6px var(--accent);
+}
+
+.it-model-name {
+  flex: 1;
+}
+
+.it-model-cost {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* 시작 고르기 카드 두 개 */
+.st-choice {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-choice-title {
+  margin: 0 4px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.st-card {
+  width: 100%;
+  padding: 14px 14px 14px 16px;
+  border: 0;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.st-card--main {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.st-card > svg {
+  flex: none;
+  color: var(--text-3);
+}
+
+.st-card-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--w10);
+  color: var(--text-2);
+}
+
+.st-card--main .st-card-icon {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.st-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.st-card-text b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.st-card-text > span {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-3);
+  word-break: keep-all;
+}
+
+.st-tag {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--primary-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ③ 새 캐릭터 · 나 */
+.st-new {
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.st-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.st-name input {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background: var(--w10);
+  color: var(--text-strong);
+  font: 600 16px / 1 var(--font);
+  transition: box-shadow 150ms ease-out;
+}
+
+.st-name input:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  caret-color: var(--accent);
+}
+
+.st-name small {
+  margin: 0 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.st-name[data-missing] input {
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.st-name[data-missing] small {
+  color: var(--danger);
+}
+
+.st-me {
+  padding: 4px 0;
+  border-radius: 18px;
+}
+
+.st-me-line {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px 0 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.st-me-line + .st-me-line {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+
+.st-me-line b {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.st-me-line > span {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.st-foot-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* 다 만든 뒤 */
+.it-body--done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-done {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+.st-done-faces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 20px;
+  color: var(--text-3);
+}
+
+.st-done h2 {
+  margin: 20px 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-strong);
+  word-break: keep-all;
+}
+
+.st-done p {
+  margin: 0 0 28px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.st-done-link {
+  margin-top: 8px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* 가져오기 끝남·멈춤 배너 (시안 I3·I4): 새 메시지 배너 모양을 화면 맨 위 가운데에 */
+.nb.ib {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  right: auto;
+  width: min(400px, calc(100% - 16px));
+  transform: translateX(-50%);
+}
+
+.ib-card {
+  cursor: pointer;
+}
+
+.ib-icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ib-card[data-kind="done"] .ib-icon {
+  color: #fff;
+  background: #34c759;
+}
+
+.ib-card[data-kind="stopped"] .ib-icon {
+  color: #fff;
+  background: #ff453a;
+}
+
+/* ② 확인: 비용을 "지금보다 얼마나 느나"로 (시안 I3·I4) */
+.it-spend {
+  padding: 14px 16px;
+  border-radius: 18px;
+}
+
+.it-spend-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.it-spend-head b {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+/* AI 사용량(C1)의 한도 막대와 같은 모양. 늘어날 만큼은 같은 색 빗금 */
+.it-spend-bar {
+  position: relative;
+  margin-top: 12px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--w14);
+  overflow: hidden;
+}
+
+.it-spend-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.it-spend-bar > .it-spend-add {
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 85%, transparent) 0 3px,
+    color-mix(in srgb, var(--accent) 45%, transparent) 3px 6px
+  );
+}
+
+.it-spend-foot {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.it-spend-small {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-3);
+  word-break: keep-all;
+}
+
+.it-spend[data-over] .it-spend-head b {
+  color: var(--danger);
+}
+
+.it-spend[data-over] .it-spend-bar > span {
+  background: var(--danger);
+}
+
+.it-spend[data-over] .it-spend-bar > .it-spend-add {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--danger) 0 3px,
+    color-mix(in srgb, var(--danger) 45%, transparent) 3px 6px
+  );
+}
+
+.it-spend-warn {
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--danger-fill);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 19px;
+  word-break: keep-all;
+}

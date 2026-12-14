@@ -1,5 +1,6 @@
 import { type CustomAppKey, CustomAppScreen, findCustomApp } from "@app/customApps";
 import { DEVICES_ENABLED, useSession } from "@app/devices";
+import { takeAutoOpen, updateGuide } from "@app/guide";
 import {
   applyInstallHead,
   INSTALL_ENABLED,
@@ -20,6 +21,7 @@ import {
   ClockApp,
   DevicesScreen,
   FirstTalk,
+  GuideScreen,
   type HomeAppId,
   HomeScreen,
   JoinScreen,
@@ -43,17 +45,18 @@ import {
   SetupInstall,
   SetupPassword,
   SetupPC,
+  SpendBanner,
   takePhoneEnter,
   WallpaperEdit,
 } from "@app/screens";
 import { PhoneFrame, reduced, Wallpaper } from "@app/shell";
 import {
   goBack,
+  guideHref,
   homeHref,
   joinHref,
   navigate,
   setupInstallHref,
-  setupKeyHref,
   takeOpenApp,
   takeOpenChat,
   useAccountData,
@@ -63,8 +66,10 @@ import {
   useNow,
   useRoute,
 } from "@app/state";
+import { type TabPhone, useTab } from "@app/tab";
 import { phoneColorVars } from "@app/theme";
 import { Icon } from "@app/ui";
+import { startGuide } from "@core/guide";
 import { idleLockMs, settingsOf } from "@core/phoneSettings";
 import { findPhone, summarizePhone } from "@core/summary";
 import { phoneThemeOf, themeVars } from "@core/themes";
@@ -114,7 +119,11 @@ function DeviceGate() {
     return (
       <SetupPassword
         session={session}
-        onNext={() => navigate(setupKeyHref, { replace: true })}
+        onNext={() => {
+          // 기기 등록 다음은 처음 쓰는 사람 길잡이 (시안 W1·W2)
+          updateGuide(startGuide);
+          navigate(guideHref, { replace: true });
+        }}
         onJoin={() => navigate(joinHref)}
       />
     );
@@ -126,7 +135,12 @@ function AppRoutes() {
   const data = useAccountData();
   const { savePhone } = useActions();
   useInstallHead(route, data);
+  useTab(tabPhoneOf(route, data));
   const managerInstalled = useInstalled(MANAGER_KEY);
+  // ① 바로 쓰기를 처음 열면 폰 관리 대신 길잡이 (시안 W1·W2)
+  useEffect(() => {
+    if (route.name === "phones" && takeAutoOpen()) navigate(guideHref, { replace: true });
+  }, [route.name]);
   if (!data) return null;
   // key: 주소의 번호가 바뀌면 고치던 내용을 새로 시작한다
   switch (route.name) {
@@ -149,7 +163,13 @@ function AppRoutes() {
     case "phoneNew":
       return <PhoneNew />;
     case "aiSettings":
-      return <AiSettings onBack={() => goBack(homeHref)} />;
+      return (
+        <AiSettings
+          key={route.start ?? "main"}
+          onBack={() => goBack(homeHref)}
+          start={route.start}
+        />
+      );
     case "devices":
       return <DevicesScreen onBack={() => goBack(homeHref)} />;
     case "backup":
@@ -168,6 +188,8 @@ function AppRoutes() {
         );
       return <SetupAiKey onBack={() => goBack(homeHref)} onNext={next} onLater={next} />;
     }
+    case "guide":
+      return <GuideScreen />;
     case "setupInstall":
       return (
         <SetupInstall
@@ -204,6 +226,23 @@ function useInstallHead(route: ReturnType<typeof useRoute>, data: AccountData | 
       if (phone) applyInstallHead(phoneTarget(phone));
     } else applyInstallHead(MANAGER_TARGET);
   }, [phoneId, phone]);
+}
+
+/**
+ * 브라우저 탭 아이콘·제목 (시안 A2): 폰 주소면 그 폰 첫 페어 캐릭터 사진과 폰 이름, 아니면 앱 마크.
+ */
+function tabPhoneOf(route: ReturnType<typeof useRoute>, data: AccountData | null): TabPhone | null {
+  const phoneId = route.name === "phone" || route.name === "phoneInstall" ? route.phoneId : null;
+  const phone = data && phoneId ? findPhone(data, phoneId) : null;
+  if (!data || !phone) return null;
+  const pair = data.pairs.find((p) => p.id === phone.pairIds[0]);
+  const ch = pair && data.characters.find((c) => c.id === pair.characterId);
+  return {
+    name: phone.name,
+    character: ch ? { name: ch.name, photoId: ch.photoId } : null,
+    colors: phone.colors,
+    unread: summarizePhone(data, phone, Date.now()).unread,
+  };
 }
 
 /** 폰 안 앱이 받는 것 */
@@ -400,6 +439,8 @@ function PhoneRoute({ data, phoneId }: { data: AccountData; phoneId: string }) {
             banner={
               <>
                 <FirstTalk phoneId={phone.id} />
+                {/* 비용 한도 80%·100% 배너 (시안 C1) */}
+                <SpendBanner />
                 <NewMessageBanner
                   on={prefs.banner}
                   sound={prefs.sound}
@@ -433,21 +474,42 @@ function cardMotion(el: HTMLElement, toCard: boolean, way: "in" | "out"): CSSPro
     overflow: "hidden",
     transition: still
       ? "opacity var(--mo-reduced) ease"
-      : `transform ${t}, border-radius ${t}, box-shadow ${shadow}`,
+      : `transform ${t}, border-radius ${t}, clip-path ${t}, box-shadow ${shadow}`,
   };
-  if (!toCard) return { ...base, transform: "none", opacity: 1, boxShadow: "0 0 0 transparent" };
-  if (still) return { ...base, opacity: 0 };
-  const box = el.getBoundingClientRect();
+  if (still) return toCard ? { ...base, opacity: 0 } : { ...base, opacity: 1 };
+  // 움직이는 중이어도 원래 자리로 잰다 (getBoundingClientRect는 지금 줄어든 크기를 준다)
+  const box = {
+    left: el.offsetLeft,
+    top: el.offsetTop,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
   const card = phoneCardRect(window.innerWidth, window.innerHeight);
-  if (!box.width) return base;
-  const s = card.width / box.width;
+  if (!box.width || !box.height) return toCard ? base : { ...base, transform: "none", opacity: 1 };
+  // 낮고 넓은 창에서는 폰 화면이 카드와 비율이 달라서, 카드를 덮을 만큼 줄인 뒤 남는 쪽을 잘라 낸다.
+  // (가로로만 맞추면 납작한 알약 모양이 된다)
+  const s = Math.max(card.width / box.width, card.height / box.height);
   const dx = card.left + card.width / 2 - (box.left + box.width / 2);
   const dy = card.top + card.height / 2 - (box.top + box.height / 2);
+  const ix = (box.width * s - card.width) / 2 / s;
+  const iy = (box.height * s - card.height) / 2 / s;
+  const crop = ix > 2 || iy > 2;
+  if (!toCard)
+    return {
+      ...base,
+      transform: "none",
+      opacity: 1,
+      boxShadow: "0 0 0 transparent",
+      // 잘라 낼 때만: 시작 모양도 같은 꼴(inset)이어야 줄어드는 동안 이어서 잘린다
+      ...(crop ? { clipPath: `inset(0px 0px round 0px)` } : {}),
+    };
   return {
     ...base,
     transform: `translate(${dx}px, ${dy}px) scale(${s})`,
     borderRadius: `${card.radius / s}px`,
-    boxShadow: `0 ${28 / s}px ${70 / s}px var(--shadow)`,
+    ...(crop
+      ? { clipPath: `inset(${iy}px ${ix}px round ${card.radius / s}px)` }
+      : { boxShadow: `0 ${28 / s}px ${70 / s}px var(--shadow)` }),
   };
 }
 
@@ -458,6 +520,7 @@ const ENTER_KEYS = [
   "overflow",
   "border-radius",
   "box-shadow",
+  "clip-path",
 ];
 
 /** 목록에서 카드를 눌러 들어왔으면, 카드 자리에서 화면 크기로 커진다. 다 커지면 done */
@@ -475,6 +538,7 @@ function useCardEnter(screen: RefObject<HTMLDivElement | null>, on: boolean, don
     Object.assign(el.style, {
       transform: at.transform ?? "",
       borderRadius: at.borderRadius ?? "",
+      clipPath: at.clipPath ?? "",
       boxShadow: at.boxShadow ?? "",
       overflow: "hidden",
       opacity: reduced() ? "0" : "1",
@@ -485,7 +549,8 @@ function useCardEnter(screen: RefObject<HTMLDivElement | null>, on: boolean, don
     el.style.transform = "none";
     el.style.opacity = "1";
     el.style.borderRadius = "";
-    el.style.boxShadow = String(to.boxShadow);
+    if (at.clipPath) el.style.clipPath = "inset(0px 0px round 0px)";
+    el.style.boxShadow = to.boxShadow ? String(to.boxShadow) : "";
     // 덮개(80ms + 360ms)와 폰(60ms + 560ms)이 모두 끝난 뒤 뒤에 깐 목록을 걷는다
     const t = window.setTimeout(
       () => {

@@ -277,3 +277,93 @@
     animation: none;
   }
 }
+
+/* 뒤에서 도는 가져오기 알약 (시안 I3·I4): 검은 알약 + 포인트 색 고리 */
+.bg-pill {
+  height: 40px;
+  padding: 0 16px 0 11px;
+  border: 0;
+  border-radius: 20px;
+  background: #000;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.bg-pill:active {
+  transform: scale(0.94);
+}
+
+.bg-pill--compact {
+  height: 34px;
+  padding: 0 12px 0 8px;
+  gap: 6px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.bg-pill-mark {
+  display: flex;
+}
+
+.bg-pill-mark svg {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bg-pill-track {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.bg-pill-ring {
+  stroke: var(--accent, #fff);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dasharray 400ms var(--ease);
+}
+
+.bg-pill[data-state="done"] .bg-pill-mark svg circle {
+  fill: #34c759;
+}
+
+.bg-pill[data-state="stopped"] .bg-pill-mark svg circle {
+  fill: #ff453a;
+}
+
+.bg-pill[data-state="done"] .bg-pill-mark path,
+.bg-pill[data-state="stopped"] .bg-pill-mark path {
+  stroke: #fff;
+}
+
+/* 폰 안: 시계와 배터리 사이 가운데 */
+.statusbar-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+}
+
+/* 폰 밖: 모바일은 폰 카드 위쪽, PC는 창 맨 위 가운데 */
+.bg-pill-outside {
+  position: fixed;
+  z-index: 60;
+  top: calc(96px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 1000px) {
+  .bg-pill-outside {
+    top: 16px;
+  }
+}

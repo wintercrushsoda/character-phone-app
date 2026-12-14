@@ -28,7 +28,9 @@ function quickTidy(): Plugin {
     transformIndexHtml: (html) =>
       html
         .replace(/\n\s*<!-- 홈 화면 설치 .*-->/, "")
-        .replace(/\n\s*<link rel="manifest"[^>]*>/, ""),
+        .replace(/\n\s*<link rel="manifest"[^>]*>/, "")
+        // 바로 쓰기는 GitHub Pages 하위 주소에서 열려서 아이콘 주소를 상대 주소로 (public/icons는 그대로 복사된다)
+        .replaceAll('href="/icons/', 'href="icons/'),
     writeBundle: (opts) => rmSync(`${opts.dir}/sw.js`, { force: true }),
   };
 }

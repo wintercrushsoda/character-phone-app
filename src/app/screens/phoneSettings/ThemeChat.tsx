@@ -1,6 +1,6 @@
-import { addPhotos, pickImages, usePhotos, usePhotoUrl } from "@app/photos";
+import { pickImages, useCommonImage, usePhotos, usePhotoTrials, usePhotoUrl } from "@app/photos";
 import { ChatPhoto, Wallpaper } from "@app/shell";
-import { importKtheme } from "@app/theme";
+import { importKtheme, isApkTheme, kakaoAttrs, kakaoVars } from "@app/theme";
 import { Icon, useToast } from "@app/ui";
 import { newestFirst } from "@core/photos";
 import { formatClock, formatLongDate } from "@core/summary";
@@ -14,6 +14,7 @@ import {
   chatVars,
   IMPORTED_MAX,
   isLight,
+  kakaoLookOf,
   MINE_BGS,
   MINE_MES,
   MINE_OTHERS,
@@ -62,9 +63,14 @@ export function ThemeChat({
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const wall = wallpaperOf(phone).home;
   const colors = chatColorsOf(draft);
+  // 카카오톡 테마 파일에서 불러온 그림 모양 (미리 보기에도 말풍선·바탕 그림)
+  const kakao = kakaoLookOf(draft);
+  const kakaoBg = useCommonImage(kakao?.bgImageId);
   const setMine = (patch: Partial<ChatColors>) =>
     setDraft((d) => ({ ...d, mine: { ...d.mine, ...patch } }));
   const photos = newestFirst(usePhotos(phone.id) ?? []);
+  // 다른 앨범에서 넣어 본 사진: 저장할 때 쓴 것만 남는다
+  const trials = usePhotoTrials(phone.id);
   const photo = draft.photo;
   const setPhoto = (patch: Partial<ChatPhotoView> | null) =>
     setDraft((d) => ({
@@ -94,7 +100,7 @@ export function ThemeChat({
   const otherAlbum = async () => {
     const [file] = await pickImages(false);
     if (!file) return;
-    const [added] = await addPhotos(phone.id, [file]).catch(() => []);
+    const added = await trials.add(file);
     if (!added) return toast(T.chatPhotoFailed);
     setPicking(true);
     setPhoto({ from: "photo", id: added.id });
@@ -117,8 +123,12 @@ export function ThemeChat({
       toast(T.importFull);
       return;
     }
-    const file = await pickFile(".ktheme,application/zip");
+    const file = await pickFile(".ktheme,.apk,application/zip");
     if (!file) return;
+    if (isApkTheme(file.name)) {
+      toast(T.importApk);
+      return;
+    }
     const theme = await importKtheme(file, file.name);
     if (!theme) {
       toast(T.importFailed);
@@ -137,6 +147,8 @@ export function ThemeChat({
           on: dirty,
           onSave: () => {
             onSave(chatChoice(draft));
+            // 넣어 보기만 하고 안 쓴 사진은 사진첩에 남기지 않는다
+            trials.settle(draft.photo?.from === "photo" && draft.photo.id ? [draft.photo.id] : []);
             toast(T.chatSaved);
           },
         }}
@@ -147,7 +159,8 @@ export function ThemeChat({
           role="img"
           aria-label={T.chatPreview(label)}
           data-look={photo ? "dark" : colors ? (isLight(colors.bg) ? "light" : "dark") : undefined}
-          style={chatVars(colors, !!photo) as CSSProperties}
+          {...kakaoAttrs(kakao, kakaoBg)}
+          style={{ ...(chatVars(colors, !!photo) as CSSProperties), ...kakaoVars(kakao, kakaoBg) }}
         >
           {!colors && !photo && <Wallpaper look={wall} />}
           {photo && <ChatPhoto phone={phone} photo={photo} />}

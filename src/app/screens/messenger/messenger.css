@@ -1209,3 +1209,146 @@
 .ms-chat[data-photo] {
   isolation: isolate;
 }
+
+/* 비용 한도에 닿아 멈춤 (시안 C1): 대화 머리 바로 아래 얇은 유리 줄. 메시지를 가리지 않는다 */
+.ms-spend-stop {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin: 0 12px 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--card-line);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: ms-spend-in var(--mo-banner-in, 420ms) var(--ease);
+}
+
+@keyframes ms-spend-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-spend-stop {
+    animation: ms-spend-fade var(--mo-reduced, 180ms) ease;
+  }
+  @keyframes ms-spend-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.ms-spend-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.ms-spend-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.ms-spend-go {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--pill);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/*
+ * ───── 카카오톡 테마 그림 (T-04): 말풍선 그림을 아홉 칸으로 잘라 글 길이만큼 늘린다 ─────
+ * 값은 theme/kakaoLook.ts 의 --k-* 변수. 첫 말풍선은 꼬리 있는 그림, 이어지는 말풍선은 group 그림.
+ */
+.ms[data-k-me] .ms-row[data-mine="true"] .ms-bubble {
+  --kb-img: var(--k-me-img);
+  --kb-slice: var(--k-me-slice);
+  --kb-border: var(--k-me-border);
+  --kb-pad: var(--k-me-pad);
+  --kb-minw: var(--k-me-minw);
+  --kb-minh: var(--k-me-minh);
+}
+
+.ms[data-k-me] .ms-row[data-mine="true"]:not([data-first="true"]) .ms-bubble {
+  --kb-img: var(--k-meg-img);
+  --kb-slice: var(--k-meg-slice);
+  --kb-border: var(--k-meg-border);
+  --kb-pad: var(--k-meg-pad);
+  --kb-minw: var(--k-meg-minw);
+  --kb-minh: var(--k-meg-minh);
+}
+
+.ms[data-k-other] .ms-row:not([data-mine="true"]) .ms-bubble {
+  --kb-img: var(--k-ot-img);
+  --kb-slice: var(--k-ot-slice);
+  --kb-border: var(--k-ot-border);
+  --kb-pad: var(--k-ot-pad);
+  --kb-minw: var(--k-ot-minw);
+  --kb-minh: var(--k-ot-minh);
+}
+
+.ms[data-k-other] .ms-row:not([data-mine="true"]):not([data-first="true"]) .ms-bubble {
+  --kb-img: var(--k-otg-img);
+  --kb-slice: var(--k-otg-slice);
+  --kb-border: var(--k-otg-border);
+  --kb-pad: var(--k-otg-pad);
+  --kb-minw: var(--k-otg-minw);
+  --kb-minh: var(--k-otg-minh);
+}
+
+/* 그림 말풍선: 바탕 색·둥글기 대신 그림. 글자 자리는 테마가 정한 대로 */
+.ms[data-k-me] .ms-row[data-mine="true"] .ms-bubble,
+.ms[data-k-other] .ms-row:not([data-mine="true"]) .ms-bubble {
+  position: relative;
+  isolation: isolate;
+  min-width: var(--kb-minw);
+  min-height: var(--kb-minh);
+  padding: var(--kb-pad);
+  border-radius: 0;
+  background: none;
+}
+
+.ms[data-k-me] .ms-row[data-mine="true"] .ms-bubble::before,
+.ms[data-k-other] .ms-row:not([data-mine="true"]) .ms-bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--kb-border);
+  border-image: var(--kb-img) var(--kb-slice) fill / var(--kb-border) stretch;
+  pointer-events: none;
+}
+
+/* 바탕 그림: 화면을 꽉 채운다. 배경 사진(M4)을 고르면 사진이 위에 깔린다 */
+.ms[data-k-bg] .ms-chat {
+  background:
+    var(--k-bg) center / cover no-repeat,
+    var(--chat-bg);
+}
+
+/* 사진 없는 사람의 프로필 자리는 테마의 기본 프로필 그림 */
+.ms[data-k-profile] .avatar[data-empty] {
+  background: var(--k-profile) center / cover no-repeat;
+  color: transparent;
+}

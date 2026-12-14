@@ -9,6 +9,19 @@ export interface Room {
   /** 비어 있으면 기본 대화방 */
   title: string;
   updatedAt: Timestamp;
+  /**
+   * 지난 대화 요약. AI에는 최근 대화만 보내고(요금), 그보다 앞은 이 요약으로 대신한다.
+   * 없으면 아직 요약할 만큼 길지 않다.
+   */
+  recap?: RoomRecap;
+}
+
+/** 대화방 앞부분 요약. upToAt 시각까지의 메시지를 담는다 */
+export interface RoomRecap {
+  text: string;
+  upToAt: Timestamp;
+  /** 바로 전 요약. 새 요약이 아직 쓸 때가 아니면(창이 덜 밀렸으면) 이것을 쓴다 */
+  prev?: { text: string; upToAt: Timestamp };
 }
 
 export interface Message {

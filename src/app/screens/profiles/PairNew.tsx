@@ -1,6 +1,8 @@
+import { guideTookPair, guideWaitsPair } from "@app/guide";
 import {
   characterHref,
   goBack,
+  guideHref,
   homeHref,
   navigate,
   openChatNext,
@@ -16,13 +18,15 @@ import { Icon, useToast } from "@app/ui";
 import { colorsOfCharacter, samePairs } from "@core/profiles";
 import { daysTogether } from "@core/summary";
 import type { AccountData, CharacterId, PairId, PersonaId, Phone } from "@core/types";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { COPY } from "./copy";
 import { Face, NO_PHONE_TINT, PERSONA_TINT } from "./parts/Face";
 import { Section, TextArea, TextField } from "./parts/Fields";
+import { useOpenRequest } from "./parts/importSession";
 import { ListSheet } from "./parts/ListSheet";
 import { Missing, Page, SaveButton } from "./parts/Page";
 import { Sheet, type SheetSpec } from "./parts/Sheet";
+import { StartChoice, StartFromTalk } from "./parts/StartFromTalk";
 
 const T = COPY.pairNew;
 const P = COPY.pair;
@@ -46,9 +50,17 @@ function PairNewForm({ data, phone }: { data: AccountData; phone: Phone }) {
   const [personaId, setPersonaId] = useState("");
   const [relationship, setRelationship] = useState("");
   const [greeting, setGreeting] = useState("");
-  const [picking, setPicking] = useState<"character" | "persona" | null>(null);
+  // 길잡이에서 "직접 고르고 쓰기"로 왔으면 두 카드를 다시 묻지 않고 캐릭터 고르기부터 연다
+  const [picking, setPicking] = useState<"character" | "persona" | null>(() =>
+    guideWaitsPair() ? "character" : null,
+  );
   const [sheet, setSheet] = useState<SheetSpec | null>(null);
   const [madeId, setMadeId] = useState<PairId | null>(null);
+  /** 대화 파일로 시작하기 창 (시안 N1·N2) */
+  const [fromTalk, setFromTalk] = useState(false);
+  // 진행 알약·끝남 배너를 누르면 대화 파일로 시작 창을 다시 연다 (시안 I3·I4)
+  const openFromTalk = useCallback(() => setFromTalk(true), []);
+  useOpenRequest(`new:pair:${phone.id}`, openFromTalk);
 
   const character = data.characters.find((c) => c.id === characterId);
   const persona = data.personas.find((p) => p.id === personaId);
@@ -89,6 +101,9 @@ function PairNewForm({ data, phone }: { data: AccountData; phone: Phone }) {
       relationship,
       greeting,
     });
+    // 길잡이 ② "직접 고르고 쓰기"로 왔으면 만든 뒤 길잡이로 돌아간다 (시안 W1·W2)
+    // 고르기 창이 닫히며 기록 칸을 거두는 중일 수 있어 바꾸기(replace) 대신 새 칸으로 간다
+    if (guideTookPair(pairId)) return navigate(guideHref);
     setMadeId(pairId);
   };
 
@@ -163,7 +178,19 @@ function PairNewForm({ data, phone }: { data: AccountData; phone: Phone }) {
       onBack={leave}
       action={<SaveButton label={COPY.create} on={ready && !madeId} onSave={make} />}
       sheet={
-        madeSheet ? (
+        fromTalk ? (
+          <StartFromTalk
+            target={`new:pair:${phone.id}`}
+            colors={phone.colors}
+            makePair={(f) => actions.createPair(phone.id, f)}
+            onClose={() => setFromTalk(false)}
+            onDone={(made, next) => {
+              if (next !== "chat") return toList();
+              openChatNext(phone.id, made.pairId);
+              navigate(phoneHref(phone.id), { replace: true });
+            }}
+          />
+        ) : madeSheet ? (
           <Sheet spec={madeSheet} onClose={toList} />
         ) : sheet ? (
           <Sheet spec={sheet} onClose={close} />
@@ -232,6 +259,14 @@ function PairNewForm({ data, phone }: { data: AccountData; phone: Phone }) {
           {T.inPhone(phone.name)}
         </span>
       </div>
+
+      {!character && (
+        <StartChoice
+          colors={phone.colors}
+          onFile={() => setFromTalk(true)}
+          onSelf={() => setPicking("character")}
+        />
+      )}
 
       {/* 같은 캐릭터 × 나 페어가 이미 있을 때 */}
       {existing && (

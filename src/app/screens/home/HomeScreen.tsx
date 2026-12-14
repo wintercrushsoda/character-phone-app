@@ -4,7 +4,9 @@ import { StatusBar } from "@app/shell";
 import { appIconsOf, ICON_APPS } from "@core/phoneSettings";
 import { newestFirst } from "@core/photos";
 import { type PhoneSummary, weekday } from "@core/summary";
-import { AppGlyph, IconPhoto } from "./AppGlyph";
+import { wallpaperOf } from "@core/wallpaper";
+import { AppFace, faceProps } from "./AppGlyph";
+import { useWallTone } from "./wallTone";
 import "./home.css";
 
 const HOME_ROW = ICON_APPS.filter((a) => a.place === "home");
@@ -40,9 +42,10 @@ export function HomeScreen({
   const week = weekday(now);
   const phone = summary.phone;
   const icons = appIconsOf(phone);
+  const tone = useWallTone(wallpaperOf(phone).home);
 
   return (
-    <div className="home">
+    <div className="home" data-wall={tone}>
       <StatusBar now={now} battery={battery} />
 
       {/* 위젯·아이콘·독이 한 4열 격자를 쓴다 (시안 E1) */}
@@ -73,11 +76,11 @@ export function HomeScreen({
           <App
             key={app.id}
             label={app.name}
-            phoneId={phone.id}
-            photo={icons[app.id]}
+            app={app.id}
+            raw={icons[app.id]}
             onClick={() => onOpen(app.id)}
           >
-            <AppGlyph app={app.id} now={now} />
+            <AppFace app={app.id} raw={icons[app.id]} phoneId={phone.id} now={now} />
           </App>
         ))}
         {/* 내 앱: 기본 앱 뒤 빈칸부터 차례로 */}
@@ -85,8 +88,8 @@ export function HomeScreen({
           <App
             key={app.id}
             label={app.name}
-            phoneId={phone.id}
-            photo={undefined}
+            app="custom"
+            raw={undefined}
             onClick={() => onOpen(customKey(app.id))}
           >
             <CustomAppGlyph icon={app.icon} />
@@ -107,13 +110,13 @@ export function HomeScreen({
             <button
               key={app.id}
               type="button"
-              className="home-icon tap"
+              className="home-icon app-face tap"
               data-app={app.id}
+              {...faceProps(icons[app.id])}
               aria-label={unread ? `${app.name}, 안 읽은 메시지 ${unread}개` : app.name}
               onClick={() => onOpen(app.id)}
             >
-              <AppGlyph app={app.id} now={now} />
-              <IconPhoto phoneId={phone.id} photoId={icons[app.id]} />
+              <AppFace app={app.id} raw={icons[app.id]} phoneId={phone.id} now={now} />
               {unread > 0 && <span className="home-badge num">{unread}</span>}
             </button>
           );
@@ -125,23 +128,23 @@ export function HomeScreen({
 
 function App({
   label,
-  phoneId,
-  photo,
+  app,
+  raw,
   onClick,
   children,
 }: {
   label: string;
-  phoneId: string;
-  /** 앱 아이콘으로 고른 사진 (L2) */
-  photo: string | undefined;
+  /** 기본 앱 이름, 내 앱이면 "custom" */
+  app: string;
+  /** 바꾼 아이콘 (L2): 사진·그림·글자. 없으면 기본 그림 */
+  raw: string | undefined;
   onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
     <button type="button" className="home-app tap" onClick={onClick}>
-      <span className="home-icon">
+      <span className="home-icon app-face" data-app={app} {...faceProps(raw)}>
         {children}
-        <IconPhoto phoneId={phoneId} photoId={photo} />
       </span>
       {label}
     </button>

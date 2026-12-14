@@ -41,5 +41,6 @@ export const NOTE_ERROR: Record<AiErrorKind, string> = {
   busy: "AI가 지금 바빠요. 잠시 뒤에 다시 해 주세요",
   offline: "인터넷이 끊겼어요",
   refused: "AI가 답하지 않았어요",
+  budget: "AI 한도에 닿아 쉬고 있어요",
   other: "한마디를 받지 못했어요. 잠시 뒤에 다시 해 주세요",
 };

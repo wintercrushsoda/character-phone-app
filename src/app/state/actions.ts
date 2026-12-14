@@ -16,11 +16,13 @@ import {
   createPairInPhone,
   DEFAULT_QUIET,
   movePairInPhone,
+  pairsOnlyIn,
   removeCharacter,
   removePair,
   removePairFromPhone,
   removePersona,
   removePhone,
+  removePhoneAndPairs,
   saveCharacter,
   savePair,
   savePersona,
@@ -45,6 +47,7 @@ import type {
   Sender,
 } from "@core/types";
 import type { AccountStore } from "./store";
+import { createUsageActions } from "./usageActions";
 
 const newId = () => crypto.randomUUID().slice(0, 12);
 
@@ -54,6 +57,8 @@ export interface NewPairFields {
   personaId: PersonaId;
   relationship?: string;
   greeting?: string;
+  /** 지금까지의 이야기 (대화 파일로 시작할 때 채워 온다) */
+  memory?: string;
 }
 
 const freshPair = (f: NewPairFields, now: number): Pair => ({
@@ -61,7 +66,7 @@ const freshPair = (f: NewPairFields, now: number): Pair => ({
   characterId: f.characterId,
   personaId: f.personaId,
   relationship: f.relationship?.trim() ?? "",
-  memory: "",
+  memory: f.memory?.trim() ?? "",
   greeting: f.greeting?.trim() ?? "",
   initiative: "normal",
   quietHours: { ...DEFAULT_QUIET },
@@ -109,6 +114,7 @@ export function createActions(store: AccountStore) {
   };
 
   return {
+    ...createUsageActions(store),
     /** 폰 하나를 고친다 (암호, 이름, 색 …) */
     savePhone(phone: Phone) {
       const next = { ...phone, updatedAt: Date.now() };
@@ -293,9 +299,28 @@ export function createActions(store: AccountStore) {
       return phone.id;
     },
 
-    /** 폰 지우기. 담긴 페어와 대화는 남는다 */
-    deletePhone(phoneId: PhoneId) {
-      store.change((d) => removePhone(d, phoneId), [{ common: "phones" }, { memos: phoneId }]);
+    /** 폰의 첫 페어 번호 (새 폰을 만든 바로 뒤 그 페어를 찾을 때) */
+    firstPairOf(phoneId: PhoneId): PairId | undefined {
+      return store.getSnapshot()?.phones.find((p) => p.id === phoneId)?.pairIds[0];
+    },
+
+    /**
+     * 폰 지우기 (X1·X2). 기본은 폰만: 담긴 페어와 대화는 남는다.
+     * withPairs면 이 폰에만 있는 페어와 그 대화도 지운다. 다른 폰에도 담긴 페어, 캐릭터·나는 남는다.
+     * 서버에는 저장 단위(폰 목록·페어 목록·메모·지운 페어 대화)로 알린다.
+     */
+    deletePhone(phoneId: PhoneId, withPairs = false) {
+      const before = store.getSnapshot();
+      const gone = withPairs && before ? pairsOnlyIn(before, phoneId) : [];
+      store.change(
+        (d) => (withPairs ? removePhoneAndPairs(d, phoneId) : removePhone(d, phoneId)),
+        [
+          { common: "phones" },
+          { memos: phoneId },
+          ...(gone.length ? [{ common: "pairs" } as const] : []),
+          ...gone.map((pairRemoved) => ({ pairRemoved })),
+        ],
+      );
       // 그 폰 사진첩의 사진도 지운다 (사진은 따로 저장한다)
       void removePhonePhotos(phoneId).catch(() => {});
     },

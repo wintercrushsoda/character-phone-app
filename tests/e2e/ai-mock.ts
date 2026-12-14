@@ -52,7 +52,8 @@ const CORS = {
   "access-control-allow-methods": "GET, POST, OPTIONS",
 };
 
-type Reply = { text: string } | { status: number };
+/** delayMs: 그만큼 늦게 답한다 (뒤에서 도는 일을 시험할 때) */
+type Reply = { text: string; delayMs?: number } | { status: number };
 
 /**
  * api.anthropic.com을 가짜로 바꾼다. 답장 요청마다 replies를 차례로 쓰고(마지막 것은 반복),
@@ -92,6 +93,7 @@ export async function mockClaude(
         json: { type: "error", error: { type: "error", message: "mock" } },
       });
     }
+    if (r.delayMs) await new Promise((ok) => setTimeout(ok, r.delayMs));
     return route.fulfill({
       status: 200,
       headers: { ...CORS, "content-type": "text/event-stream" },

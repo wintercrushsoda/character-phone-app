@@ -44,9 +44,17 @@ export interface AiSettings {
 /**
  * 답장을 받지 못한 까닭 (A-06). 화면은 이 종류만 보고 안내 문구를 고른다.
  * nokey 키 없음 · key 키 틀림 · limit 한도 · busy AI가 바쁨 · offline 인터넷 끊김
- * · refused AI가 답하지 않음 · other 그 밖
+ * · refused AI가 답하지 않음 · budget 내가 정한 비용 한도에 닿아 멈춤 · other 그 밖
  */
-export type AiErrorKind = "nokey" | "key" | "limit" | "busy" | "offline" | "refused" | "other";
+export type AiErrorKind =
+  | "nokey"
+  | "key"
+  | "limit"
+  | "busy"
+  | "offline"
+  | "refused"
+  | "budget"
+  | "other";
 
 export class AiError extends Error {
   constructor(readonly kind: AiErrorKind) {

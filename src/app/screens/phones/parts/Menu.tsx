@@ -12,6 +12,8 @@ export interface MenuItem {
   value?: string;
   /** 값 앞 빨간 점 (백업이 오래됨 등) */
   alert?: boolean;
+  /** 작은 이름표로 나누는 묶음 ("모든 폰" · "이 폰", 시안 S3). 없으면 한 묶음 */
+  group?: string;
   onPick: () => void;
 }
 
@@ -107,29 +109,34 @@ export function Menu({
         ) : (
           <>
             {shown.length > 0 ? (
-              <div className="pm-menu-list">
-                {shown.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="pm-menu-row"
-                    aria-label={item.label}
-                    onClick={item.onPick}
-                  >
-                    <span className="pm-menu-icon" aria-hidden>
-                      <Icon name={item.icon} size={18} stroke={1.7} />
-                    </span>
-                    <span className="pm-menu-main">
-                      <span className="pm-menu-label">{item.label}</span>
-                      <span className="pm-menu-value num" aria-hidden>
-                        {item.alert && <span className="pm-menu-dot" />}
-                        {item.value}
-                        <Icon name="chevronRight" size={14} stroke={2} />
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              sectionsOf(shown).map(([group, list]) => (
+                <div key={group ?? "all"} className="pm-menu-section">
+                  {group && <p className="pm-menu-group">{group}</p>}
+                  <div className="pm-menu-list">
+                    {list.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="pm-menu-row"
+                        aria-label={item.label}
+                        onClick={item.onPick}
+                      >
+                        <span className="pm-menu-icon" aria-hidden>
+                          <Icon name={item.icon} size={18} stroke={1.7} />
+                        </span>
+                        <span className="pm-menu-main">
+                          <span className="pm-menu-label">{item.label}</span>
+                          <span className="pm-menu-value num" aria-hidden>
+                            {item.alert && <span className="pm-menu-dot" />}
+                            {item.value}
+                            <Icon name="chevronRight" size={14} stroke={2} />
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))
             ) : (
               <p className="pm-menu-empty">
                 모든 항목을 숨겼어요.
@@ -147,5 +154,16 @@ export function Menu({
   );
 }
 
-/** 서랍이 다 내려갔을 때의 거리. 줄 4개짜리 메뉴(약 350px)를 화면 밖으로 보낼 만큼 */
-export const DRAWER_H = 380;
+/** 묶음 이름이 처음 나온 순서대로 나눈다. 묶음이 없는 항목은 이름표 없이 한 묶음 */
+function sectionsOf(items: MenuItem[]): [string | undefined, MenuItem[]][] {
+  const out: [string | undefined, MenuItem[]][] = [];
+  for (const item of items) {
+    const found = out.find(([g]) => g === item.group);
+    if (found) found[1].push(item);
+    else out.push([item.group, [item]]);
+  }
+  return out;
+}
+
+/** 서랍이 다 내려갔을 때의 거리. 두 묶음 줄 5개짜리 메뉴(약 460px)를 화면 밖으로 보낼 만큼 */
+export const DRAWER_H = 500;

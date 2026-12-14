@@ -7,8 +7,9 @@ import {
   type TalkDraft,
 } from "@core/talkImport";
 import type { Character, Pair } from "@core/types";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { COPY } from "../copy";
+import { useOpenRequest } from "./importSession";
 
 const T = COPY.importTalk;
 /** 바뀐 칸 테두리를 두르는 시간 */
@@ -27,6 +28,9 @@ export function useImportTalk(opts: {
 }) {
   const actions = useActions();
   const [open, setOpen] = useState(false);
+  // 진행 알약·끝남 배너를 누르면 이 창을 다시 연다 (시안 I3·I4)
+  const openWindow = useCallback(() => setOpen(true), []);
+  useOpenRequest(`pair:${opts.pair.id}`, openWindow);
   const [notice, setNotice] = useState<string | null>(null);
   const [flash, setFlash] = useState({ relationship: false, memory: false });
 

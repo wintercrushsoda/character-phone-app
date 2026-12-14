@@ -8,7 +8,7 @@ import { LockScreen } from "../../lock";
 import { SCREEN_H, SCREEN_W } from "../layout";
 
 interface CardProps {
-  /** 0 = 가운데, 1 = 바로 옆, 2 이상 = 더 먼 옆 */
+  /** 가운데에서 떨어진 정도. 0 = 가운데, 1 = 바로 옆. 끄는 동안엔 소수 (시안 V1) */
   distance: number;
   width: number;
   height: number;
@@ -22,8 +22,9 @@ function cardStyle({ distance, width, height, radius }: CardProps) {
     width,
     height,
     borderRadius: radius,
-    transform: distance === 0 ? "scale(1)" : "scale(0.88)",
-    opacity: distance === 0 ? 1 : distance === 1 ? 0.4 : 0.2,
+    // 멀어질수록 8%까지 작아지고, 바로 옆은 0.4 · 더 먼 옆은 0.2만 보인다
+    transform: `scale(${1 - 0.08 * Math.min(distance, 1)})`,
+    opacity: distance <= 1 ? 1 - 0.6 * distance : Math.max(0.2, 0.4 - 0.2 * (distance - 1)),
   };
 }
 
@@ -35,6 +36,8 @@ export function PhoneCard(
     scale: number;
     now: number;
     battery: number | null;
+    /** 카드 메뉴가 열려 살짝 작아진 상태 (시안 X1·X2) */
+    held?: boolean;
   },
 ) {
   const { summary } = props;
@@ -44,10 +47,10 @@ export function PhoneCard(
     <a
       href={props.href}
       className="pm-card"
-      data-center={props.distance === 0}
+      data-center={props.distance < 0.5}
       draggable={false}
       onClick={props.onClick}
-      style={cardStyle(props)}
+      style={{ ...cardStyle(props), ...(props.held ? { transform: "scale(0.94)" } : {}) }}
     >
       <div
         className="pm-thumb scheme-dark"
@@ -74,7 +77,7 @@ export function AddCard(props: CardProps) {
     <button
       type="button"
       className="pm-card pm-add"
-      data-center={props.distance === 0}
+      data-center={props.distance < 0.5}
       aria-label={props.label}
       onClick={props.onClick}
       style={cardStyle(props)}

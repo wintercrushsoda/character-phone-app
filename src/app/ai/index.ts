@@ -9,6 +9,13 @@ export type { KeyState, KeyStates } from "./keys";
 export { saveAiKey, useAiKeys } from "./keys";
 export { askMemoNote } from "./memo";
 export { SERVER_MODE } from "./mode";
-export { createAiReplySource } from "./replies";
+export { createAiReplySource, type ReplyHooks } from "./replies";
 export { getAiSettings, updateAiSettings, useAiSettings } from "./settings";
-export { analyzeModel, analyzeTalk } from "./talkImport";
+export { type AnalyzeStep, analyzeModels, analyzeTalk } from "./talkImport";
+export {
+  assertBudget,
+  assertBudgetNow,
+  setBudgetSource,
+  setUsageSink,
+  usageReporter,
+} from "./usage";

@@ -1,3 +1,4 @@
+export { APP_MARK_BG, appMarkSvg } from "./appMark";
 export {
   APP_BG,
   buildManifest,

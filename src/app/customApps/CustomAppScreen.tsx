@@ -1,5 +1,6 @@
 import { StatusBar } from "@app/shell";
 import { Icon, type IconName } from "@app/ui";
+import { BASE_GLYPHS, ICON_GLYPHS } from "@core/phoneSettings";
 import type { Phone } from "@core/types";
 import { Component, type ReactNode } from "react";
 import type { LoadedCustomApp } from "./types";
@@ -35,8 +36,28 @@ export function CustomAppScreen({
   );
 }
 
-/** 홈 화면 아이콘 안 그림: 기본 아이콘 이름이면 선 아이콘, 아니면 글자(이모지) 그대로 */
+/**
+ * 홈 화면 아이콘 안 그림. 앱 아이콘 세트(A1)의 그림 이름이면 같은 규칙(24칸·굵기 1.7)으로,
+ * 다른 기본 아이콘 이름이면 선 아이콘, 아니면 글자(이모지) 그대로.
+ */
 export function CustomAppGlyph({ icon }: { icon: string }) {
+  const set = (BASE_GLYPHS as Record<string, string>)[icon] ?? glyphPathOf(icon);
+  if (set)
+    return (
+      <svg
+        width={30}
+        height={30}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={set} />
+      </svg>
+    );
   if (/^[a-zA-Z]+$/.test(icon)) return <Icon name={icon as IconName} size={30} stroke={1.6} />;
   return <span className="ca-glyph">{icon}</span>;
 }
@@ -55,3 +76,6 @@ class Guard extends Component<{ name: string; children: ReactNode }, { failed: b
     return this.props.children;
   }
 }
+
+/** 바꾸기용 그림 16개 이름(heart, star …)도 내 앱 아이콘으로 쓸 수 있다 */
+const glyphPathOf = (id: string): string | undefined => ICON_GLYPHS.find(([g]) => g === id)?.[2];

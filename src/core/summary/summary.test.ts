@@ -1,6 +1,6 @@
 import { createSampleData } from "@core/sample";
 import { describe, expect, it } from "vitest";
-import { summarizePhone } from "./summary";
+import { pairLabelOf, summarizePhone } from "./summary";
 
 const now = new Date(2026, 11, 11, 21, 4).getTime();
 let n = 0;
@@ -46,5 +46,17 @@ describe("폰 요약", () => {
     const s = summarizePhone(changed, phone, now);
     expect(s.unread).toBe(1);
     expect(s.notice?.text).toBe("나 방금 집 도착했어");
+  });
+});
+
+describe("pairLabelOf (폰 목록 이름 밑 한 줄)", () => {
+  it("페어 하나면 캐릭터 × 나", () => {
+    expect(pairLabelOf("서하", "나", 1)).toBe("서하 × 나");
+  });
+  it("둘 이상이면 외 n", () => {
+    expect(pairLabelOf("서하", "나", 3)).toBe("서하 × 나 외 2");
+  });
+  it("없으면 아직 페어 없음", () => {
+    expect(pairLabelOf(undefined, undefined, 0)).toBe("아직 페어 없음");
   });
 });

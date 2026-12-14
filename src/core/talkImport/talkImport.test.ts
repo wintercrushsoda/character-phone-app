@@ -2,14 +2,25 @@ import { describe, expect, it } from "vitest";
 import {
   addedChars,
   buildDraftPrompt,
+  buildMergePrompt,
+  buildNotesPrompt,
+  cleanText,
   costLabel,
   EMPTY_DRAFT,
   estimateCost,
+  estimateCostSplit,
+  estimateSeconds,
+  findCharacterName,
+  limitTalks,
   mergeCharacterText,
   mergePairText,
+  noteKey,
   parseDraft,
+  readsDirect,
   readTalk,
   splitParts,
+  suggestRange,
+  timeLabel,
 } from "./index";
 
 const FILE = [
@@ -63,6 +74,18 @@ describe("readTalk", () => {
     expect(t?.chars).toBe(t?.plain.length);
   });
 
+  it("캐릭터 이름은 머리말에서 먼저, 없으면 화자 이름에서 찾는다", () => {
+    const titled = readTalk("a.txt", FILE);
+    const spoken = readTalk("b.txt", "[민준]\n안녕\n\n[나]\n응\n\n[나]\n뭐해\n\n[민준]\n그냥");
+    const plain = readTalk("붙여넣은 글", "둘은 바다에 갔다");
+    if (!titled || !spoken || !plain) throw new Error("읽지 못함");
+    expect(titled.nameFrom).toBe("title");
+    expect(spoken.nameFrom).toBe("speaker");
+    expect(findCharacterName([plain, spoken, titled])).toEqual({ name: "서하", from: "title" });
+    expect(findCharacterName([plain, spoken])).toEqual({ name: "민준", from: "speaker" });
+    expect(findCharacterName([plain])).toEqual({ name: "", from: "" });
+  });
+
   it("빈 글은 null", () => {
     expect(readTalk("x", " \n﻿ ")).toBeNull();
   });
@@ -88,12 +111,115 @@ describe("splitParts", () => {
 });
 
 describe("estimateCost", () => {
-  it("모델 값으로 어림하고, 모르는 모델은 null", () => {
-    // 입력 (10만 + 3천×2) × $4 + 출력 8천 × $20
-    expect(estimateCost("claude-opus-5-5", 100_000, 2)).toBeCloseTo(0.584);
-    expect(estimateCost("gemini-3-pro", 100_000, 2)).toBeNull();
+  it("1차 모델과 같은 모델이면 바로 읽는다", () => {
+    // 입력 (10만 + 1,500) × $4 + 출력 2,500 × $20
+    expect(estimateCost("claude-opus-5-5", 100_000, 1)).toBeCloseTo(0.456);
+    expect(estimateCost("gemini-3-pro", 100_000, 1)).toBeNull();
     expect(costLabel(0.584)).toEqual({ dollars: "$0.58", won: "약 850원" });
     expect(costLabel(0.001).dollars).toBe("$0.01 미만");
+  });
+
+  it("여럿이면 원문은 싼 모델이, 마지막 정리만 고른 모델이 한다", () => {
+    const chars = 1_600_000;
+    const split = estimateCost("claude-opus-5-5", chars, 20, "claude-haiku-5-5") ?? 0;
+    const allOpus = estimateCost("claude-opus-5-5", chars, 20) ?? 0;
+    // 160만 자 대화가 1달러 안쪽
+    expect(split).toBeLessThan(1);
+    expect(split * 10).toBeLessThan(allOpus);
+    expect(estimateCost("claude-opus-5-5", chars, 20, "모르는-모델")).toBeNull();
+  });
+
+  it("짧은 대화도 원문은 싼 모델이 읽어서 10센트 아래", () => {
+    const split = estimateCostSplit("claude-opus-5-5", 30_000, 1, "claude-haiku-5-5");
+    expect(split?.read).toBeLessThan(0.01);
+    expect((split?.read ?? 1) + (split?.merge ?? 1)).toBeLessThan(0.1);
+    expect(readsDirect("claude-opus-5-5", 1, "claude-haiku-5-5")).toBe(false);
+    expect(readsDirect("claude-haiku-5-5", 1, "claude-haiku-5-5")).toBe(true);
+  });
+});
+
+describe("estimateSeconds", () => {
+  it("함께 읽는 수만큼 나눠 세고, 분으로 보여 준다", () => {
+    expect(estimateSeconds(1, true)).toBe(40);
+    expect(estimateSeconds(1)).toBe(30 + 40);
+    expect(estimateSeconds(20)).toBe(5 * 30 + 40);
+    expect(timeLabel(45)).toBe("1분 안쪽");
+    expect(timeLabel(210)).toBe("약 4분");
+  });
+});
+
+describe("cleanText", () => {
+  it("태그·코드·표·꾸밈 줄과 되풀이되는 긴 문단을 뺀다", () => {
+    const status =
+      "상태창 안내 문구가 이렇게 길게 매번 붙어서 나옵니다. 호감도와 장소가 함께 나와요.";
+    const raw = [
+      '<div class="box"><b>오늘</b> 바다에 갔다</div>',
+      "```\nHP 100\n```",
+      "| 호감도 | 80 |",
+      "━━━━━━",
+      "{{user}}",
+      "",
+      status,
+      "",
+      "응",
+      "",
+      status,
+      "",
+      "응",
+    ].join("\n");
+    const out = cleanText(raw);
+    expect(out).toContain("오늘 바다에 갔다");
+    expect(out).not.toMatch(/<|HP 100|호감도 \||━|\{\{/);
+    expect(out.split(status).length - 1).toBe(1);
+    expect(out.match(/응/g)?.length).toBe(2);
+  });
+});
+
+describe("noteKey", () => {
+  it("같은 묶음은 같은 열쇠, 하나라도 다르면 다른 열쇠", () => {
+    const k = noteKey("haiku", "서하", "나", "본문");
+    expect(noteKey("haiku", "서하", "나", "본문")).toBe(k);
+    expect(noteKey("haiku", "서하", "나", "본문!")).not.toBe(k);
+    expect(noteKey("opus", "서하", "나", "본문")).not.toBe(k);
+  });
+});
+
+describe("suggestRange", () => {
+  it("아주 긴 대화만 최근 2,000개를 권한다", () => {
+    expect(suggestRange(3_000)).toBe("all");
+    expect(suggestRange(7_655)).toBe(2_000);
+  });
+});
+
+describe("limitTalks", () => {
+  it("뒤쪽 N개 말만 남기고, 그냥 글은 그대로 둔다", () => {
+    type Talk = NonNullable<ReturnType<typeof readTalk>>;
+    const talk = readTalk("a.txt", FILE) as Talk;
+    const paste = readTalk("붙여넣기", "장기기억 요약") as Talk;
+    const out = limitTalks([paste, talk], 2);
+    expect(out[0]).toBe(paste);
+    expect(out[1]?.lines.length).toBe(2);
+    expect(out[1]?.lines.at(-1)).toEqual(talk.lines.at(-1));
+    expect(limitTalks([talk], "all")[0]?.lines.length).toBe(talk.lines.length);
+  });
+});
+
+describe("buildNotesPrompt · buildMergePrompt", () => {
+  it("1차는 묶음 하나만, 2차는 메모만 읽는다", () => {
+    const notes = buildNotesPrompt({
+      character: "서하",
+      me: "나",
+      part: "본문",
+      index: 2,
+      total: 5,
+    });
+    expect(notes.turns[0]?.text).toContain("[대화 기록 3 / 5]");
+    expect(notes.system).not.toContain("지난 초안");
+    const memo = { ...EMPTY_DRAFT, memory: ["바다에 감"] };
+    const merge = buildMergePrompt({ character: "서하", me: "나", notes: [memo, memo] });
+    expect(merge.turns[0]?.text).toContain("[메모 2 / 2]");
+    expect(merge.turns[0]?.text).toContain("바다에 감");
+    expect(merge.context).not.toBe("");
   });
 });
 

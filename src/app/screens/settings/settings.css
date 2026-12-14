@@ -511,21 +511,6 @@
   line-height: 41px;
 }
 
-/* ── 화면 테마 (T7): 자동 · 밝게 · 어둡게 ── */
-.st-theme {
-  padding: 14px;
-  border-radius: 20px;
-}
-
-.st-theme-head {
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 16px;
-  color: var(--text);
-}
-
 .st-tile {
   width: 30px;
   height: 30px;
@@ -902,4 +887,77 @@
   .st-manage-row:hover {
     background: var(--w06);
   }
+}
+
+/* 범위 알약 · 폰 설정 가는 길 카드 (시안 S3). 포인트 색은 알림 카드(push.css)와 같은 분홍 */
+.st {
+  --st-accent: #f0cdd8;
+  --st-accent-bg: rgba(240, 205, 216, 0.14);
+}
+
+:root[data-theme="light"] .st {
+  --st-accent: #a24c67;
+  --st-accent-bg: rgba(162, 76, 103, 0.1);
+}
+
+.st-scope {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: var(--st-accent-bg);
+  color: var(--st-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.st-way {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 20px;
+  outline: 2px solid var(--st-accent);
+  outline-offset: -2px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.st-way-tile {
+  background: var(--st-accent-bg);
+  color: var(--st-accent);
+}
+
+.st-way-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-way-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.st-way-body {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+  word-break: keep-all;
+}
+
+.st-way-go {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--st-accent);
 }

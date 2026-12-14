@@ -52,10 +52,11 @@ character-phone/
 │  │  ├─ prompts/          지시문 글 파일(.md) · build.ts
 │  │  ├─ initiative/       다음 "먼저 톡" 시각 계산 · 방해 금지 시간
 │  │  ├─ devices/          기기 이름 · 연결 숫자 · 화면↔서버 주고받는 모양
-│  │  ├─ install/          홈 화면 설치 정보(매니페스트)·아이콘 그림 · 기기 종류
+│  │  ├─ install/          홈 화면 설치 정보(매니페스트)·아이콘 그림·앱 마크 · 기기 종류
 │  │  ├─ sync/             여러 기기 변경 합치기
 │  │  ├─ diag/             진단 정보 글 만들기 · 키 가리기 · 새 버전 비교 (결정 0036)
 │  │  ├─ talkImport/       다른 곳 대화 가져오기: .txt 읽기 · 나누기 · 예상 비용 · 분석 지시문 (결정 0038)
+│  │  ├─ guide/            처음 쓰는 사람 길잡이: 넘기기·건너뛰기·다시 열기 계산 (결정 0040)
 │  │  ├─ backup/           백업 파일 모양 · 믿지 않고 검사하며 읽기 · 알림 때 계산
 │  │  ├─ themes/           폰 테마 · 채팅방 테마 값과 CSS 변수, 테마 파일 CSS 읽기
 │  │  └─ budget/           비용 안전장치 계산 (페어별 + 계정 전체)
@@ -65,16 +66,18 @@ character-phone/
 │  │  ├─ routes.tsx        주소 → 화면 연결 (② `/p/<폰ID>/`, ① `#/p/<폰ID>`)
 │  │  ├─ shell/            폰 틀: 상태바 · 홈바 · 화면 전환
 │  │  ├─ screens/          phones/ · profiles/(캐릭터·나·페어) · lock/ · passcode/
-│  │  │                    install/(설치 안내 E0·E3·E6) · home/ · messenger/ · settings/ · phoneSettings/(폰 설정 앱) · photos/(사진첩) · backup/
+│  │  │                    install/(설치 안내 E0·E3·E6) · guide/(처음 쓰는 사람 길잡이 W1·W2) · home/ · messenger/ · settings/ · phoneSettings/(폰 설정 앱) · photos/(사진첩) · backup/
 │  │  ├─ mini-apps/        photos/ · notes/ · calendar/ · clock/ · calculator/ · registry.ts
 │  │  ├─ ui/               버튼 · 시트 · 토스트 · 아바타 같은 공용 부품
 │  │  ├─ theme/            디자인 값(tokens.css) · 테마 · 테마 파일 불러오기
 │  │  ├─ state/            데이터 저장통 · 바꾸는 동작(actions) · 지금 주소·시각
 │  │  ├─ ai/               AI 설정(이 기기 저장) · Claude·Gemini 부르기 · 답장 만드는 곳
 │  │  ├─ photos/           사진 줄이기 · 이 기기 IndexedDB에 폰마다 저장 (결정 0018)
+│  │  ├─ guide/            길잡이를 어디까지 했는지 이 기기에 기억 (결정 0040)
 │  │  ├─ backup/           백업 파일 내려받기·불러오기 · 마지막 백업 기억 (결정 0031)
 │  │  ├─ diag/             진단 값 모으기 · 마지막 오류 기억 · 새 버전 확인 · 앱 버전 (결정 0036)
 │  │  ├─ install/          설치 정보 머리에 넣기 · 설치 창 · 설치 기억 · 오프라인 서비스 워커 올리기 (결정 0033)
+│  │  ├─ tab/              브라우저 탭 아이콘·제목 · 다른 탭을 보는 동안 온 답장 수 (결정 0043)
 │  │  ├─ customApps/       내 앱 폴더를 찾아 홈 빈칸에 붙이기 · 공통 틀 · 값 기억 (결정 0021)
 │  │  └─ backend/          저장 담당
 │  │     ├─ types.ts       규칙 (무엇을 저장·불러오는지)

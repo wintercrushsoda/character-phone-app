@@ -1,6 +1,6 @@
 import { Icon } from "@app/ui";
-import { addedChars, costLabel, readTalk, type TalkDraft } from "@core/talkImport";
-import { type Dispatch, type SetStateAction, useId, useRef } from "react";
+import { addedChars, readTalk, type TalkDraft } from "@core/talkImport";
+import { type Dispatch, type ReactNode, type SetStateAction, useId, useRef } from "react";
 import { COPY } from "../copy";
 import type { PickedFile } from "./ImportTalk";
 
@@ -46,11 +46,16 @@ export function StepPut({
   setFiles,
   paste,
   setPaste,
+  intro = T.intro,
+  afterFiles,
 }: {
   files: PickedFile[];
   setFiles: Dispatch<SetStateAction<PickedFile[]>>;
   paste: string;
   setPaste: (v: string) => void;
+  intro?: string;
+  /** 파일 줄 밑 안내 (대화 파일로 시작: 찾은 캐릭터 이름) */
+  afterFiles?: ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const pasteId = useId();
@@ -72,7 +77,7 @@ export function StepPut({
 
   return (
     <>
-      <p className="it-lead">{T.intro}</p>
+      <p className="it-lead">{intro}</p>
       <p className="it-label">{T.fileTitle}</p>
       <button type="button" className="it-drop pf-press" onClick={() => input.current?.click()}>
         <b>{T.filePick}</b>
@@ -111,6 +116,7 @@ export function StepPut({
           ))}
         </ul>
       )}
+      {afterFiles}
       <label className="it-label" htmlFor={pasteId}>
         {T.pasteTitle}
       </label>
@@ -133,137 +139,94 @@ export function StepPut({
   );
 }
 
-/** ② 확인: 읽은 양 · 예상 비용 · 분석 진행 */
-export function StepCheck({
-  sources,
-  lines,
-  chars,
-  parts,
-  cost,
-  run,
-  error,
-}: {
-  sources: number;
-  lines: number;
-  chars: number;
-  parts: number;
-  cost: number | null;
-  run: { done: number; total: number } | null;
-  error: string | null;
-}) {
-  const money = cost === null ? null : costLabel(cost);
-  return (
-    <>
-      <p className="it-label">{T.readTitle}</p>
-      <div className="it-stats glass-widget">
-        <Stat label={T.readFiles} value={sources.toLocaleString("ko-KR")} />
-        <Stat label={T.readLines} value={lines ? lines.toLocaleString("ko-KR") : "—"} />
-        <Stat label={T.readChars} value={chars.toLocaleString("ko-KR")} />
-      </div>
-      <p className="it-label">{T.costTitle}</p>
-      <div className="it-cost glass-widget">
-        <Icon name="coin" size={22} stroke={1.7} />
-        <div>
-          {money ? (
-            <p className="it-cost-num num">
-              {money.dollars} <small>· {money.won}</small>
-            </p>
-          ) : (
-            <p className="it-cost-num">{T.costUnknown}</p>
-          )}
-          <p className="it-cost-sub">{T.costBody(parts)}</p>
-        </div>
-      </div>
-      {run && (
-        <div className="it-run glass-widget" role="status">
-          <p className="it-run-top">
-            <span>{run.done < run.total ? T.reading : T.drafting}</span>
-            <span className="num">{T.progress(run.done, run.total)}</span>
-          </p>
-          <div className="it-run-bar">
-            <span style={{ width: `${(Math.max(run.done, 0.15) / run.total) * 100}%` }} />
-          </div>
-          <p className="it-run-note">{T.progressNote}</p>
-        </div>
-      )}
-      {error && (
-        <p className="it-error" role="alert">
-          {error}
-        </p>
-      )}
-    </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="it-stat">
-      <b className="num">{value}</b>
-      <span>{label}</span>
-    </div>
-  );
-}
-
-/** ③ 결과 초안: 줄마다 고치기·빼기 */
-export function StepResult({
-  character,
+/** 고치기·빼기 줄 목록 */
+export function LineList({
+  title,
   rows,
-  setRows,
-  picked,
+  onChange,
 }: {
-  character: string;
-  rows: DraftRows;
-  setRows: Dispatch<SetStateAction<DraftRows | null>>;
-  picked: TalkDraft;
+  title: string;
+  rows: DraftRow[];
+  onChange: (key: string, patch: Partial<DraftRow>) => void;
 }) {
-  const groups: { key: keyof DraftRows; title: string; to: string }[] = [
-    { key: "relationship", title: T.groupRelationship, to: T.toPair },
-    { key: "memory", title: T.groupMemory, to: T.toPair },
-    { key: "character", title: T.groupCharacter(character), to: T.toProfile(character) },
-  ];
-  const change = (group: keyof DraftRows, key: string, patch: Partial<DraftRow>) =>
+  if (rows.length === 0) return <p className="it-note">{T.noLines}</p>;
+  return (
+    <ul className="it-lines glass-widget">
+      {rows.map((r, i) => (
+        <li key={r.key} className="it-line" data-off={r.off || undefined}>
+          {r.kind === "speech" && <span className="it-tag">{T.speechTag}</span>}
+          <textarea
+            className="it-line-text"
+            aria-label={`${title} ${T.lineLabel(i + 1)}`}
+            rows={1}
+            value={r.text}
+            disabled={r.off}
+            onChange={(e) => onChange(r.key, { text: e.target.value })}
+          />
+          <button
+            type="button"
+            className="it-pill pf-press"
+            onClick={() => onChange(r.key, { off: !r.off })}
+          >
+            {r.off ? T.restore : T.drop}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 한 묶음의 줄을 바꾸는 함수 */
+export const rowChanger =
+  (setRows: Dispatch<SetStateAction<DraftRows | null>>, group: keyof DraftRows) =>
+  (key: string, patch: Partial<DraftRow>) =>
     setRows((now) =>
       now
         ? { ...now, [group]: now[group].map((r) => (r.key === key ? { ...r, ...patch } : r)) }
         : now,
     );
+
+/** ③ 결과 초안: 줄마다 고치기·빼기. top은 맨 위에 더하는 묶음(새 캐릭터·나) */
+export function StepResult({
+  character,
+  rows,
+  setRows,
+  picked,
+  top,
+}: {
+  character: string;
+  rows: DraftRows;
+  setRows: Dispatch<SetStateAction<DraftRows | null>>;
+  picked: TalkDraft;
+  /** 있으면 캐릭터 묶음은 그 안에서 그리고 여기서는 뺀다 */
+  top?: ReactNode;
+}) {
+  const groups: { key: keyof DraftRows; title: string; to: string }[] = [
+    { key: "relationship", title: T.groupRelationship, to: T.toPair },
+    { key: "memory", title: T.groupMemory, to: T.toPair },
+    ...(top
+      ? []
+      : [
+          {
+            key: "character" as const,
+            title: T.groupCharacter(character),
+            to: T.toProfile(character),
+          },
+        ]),
+  ];
   const lines = Object.values(picked).flat().length;
 
   return (
     <>
       <p className="it-lead">{T.resultIntro}</p>
+      {top}
       {groups.map((g) => (
         <section key={g.key} className="it-group">
           <div className="it-group-head">
             <h3>{g.title}</h3>
             <span>→ {g.to}</span>
           </div>
-          {rows[g.key].length === 0 ? (
-            <p className="it-note">{T.noLines}</p>
-          ) : (
-            <ul className="it-lines glass-widget">
-              {rows[g.key].map((r, i) => (
-                <li key={r.key} className="it-line" data-off={r.off || undefined}>
-                  {r.kind === "speech" && <span className="it-tag">{T.speechTag}</span>}
-                  <textarea
-                    className="it-line-text"
-                    aria-label={`${g.title} ${T.lineLabel(i + 1)}`}
-                    rows={1}
-                    value={r.text}
-                    disabled={r.off}
-                    onChange={(e) => change(g.key, r.key, { text: e.target.value })}
-                  />
-                  <button
-                    type="button"
-                    className="it-pill pf-press"
-                    onClick={() => change(g.key, r.key, { off: !r.off })}
-                  >
-                    {r.off ? T.restore : T.drop}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <LineList title={g.title} rows={rows[g.key]} onChange={rowChanger(setRows, g.key)} />
         </section>
       ))}
       <p className="it-costnote">{T.costNote(lines, addedChars(picked))}</p>

@@ -1,0 +1,555 @@
+/* 처음 쓰는 사람 길잡이 (시안 W1 모바일 · W2 PC). 바탕·제목·단추는 첫 설정(st-) 모양을 그대로 쓴다 */
+
+.gd-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 440px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  word-break: keep-all;
+}
+
+/* 맨 위 줄: ‹ 이전 · 5칸 진행 막대 · 나중에 */
+.gd-top {
+  flex: none;
+  height: 56px;
+  padding: env(safe-area-inset-top, 0px) 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gd-prev {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.gd [data-hidden="true"] {
+  visibility: hidden;
+}
+
+.gd-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.gd-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill);
+  transition: background-color 300ms var(--ease);
+}
+
+.gd-bar[data-tone="accent"] {
+  background: var(--accent);
+}
+
+.gd-bar[data-tone="skipped"] {
+  background: var(--text-3);
+}
+
+.gd-later {
+  flex: none;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font: 500 15px var(--font);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.gd-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gd-body {
+  padding: 12px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  animation: gd-in 300ms var(--ease) backwards;
+}
+
+.gd-tag {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-title {
+  margin-top: 4px;
+  outline: none;
+}
+
+.gd-body > .st-seg--2,
+.gd-body > .gd-card:first-of-type,
+.gd-body > .gd-empty {
+  margin-top: 22px;
+}
+
+/* 아래 고정 자리: 다음 + 이 단계 건너뛰기 */
+.gd-actions {
+  flex: none;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 카드 공통 */
+.gd-card,
+.gd-empty,
+.gd-made {
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.gd-card + .gd-card {
+  margin-top: 10px;
+}
+
+.gd-empty {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+}
+
+.gd-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gd-card-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gd-card-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gd-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.gd-card-body {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.gd-card-button {
+  width: 100%;
+  height: 44px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font: 600 15px var(--font);
+  cursor: pointer;
+}
+
+.gd-ok,
+.gd-bad {
+  margin: 14px 0 0;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gd-ok {
+  color: var(--ok);
+}
+
+.gd-bad {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* ② 다 만든 카드 */
+.gd-made {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: gd-in 300ms var(--ease) backwards;
+}
+
+.gd-made-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gd-made-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.gd-made-sub {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.gd-made-check {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ok);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gd-redo {
+  align-self: center;
+  height: 40px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  font: 500 14px var(--font);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.gd-faces {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.gd-x {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+/* ③ 먼저 톡 */
+.gd-talk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.gd-talk-line {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--text);
+}
+
+.gd-seg4 {
+  margin-top: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--fill);
+}
+
+.gd-row {
+  margin-top: 10px;
+  height: 56px;
+  padding: 0 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 300ms var(--ease);
+}
+
+.gd-row[data-dim="true"] {
+  opacity: 0.4;
+}
+
+.gd-row-label {
+  flex: 1;
+  font-size: 16px;
+}
+
+.gd-row-value {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* ⑤ 준비 끝 */
+.gd-done-faces {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.gd-list {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.gd-list li + li {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+
+.gd-list-row {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: 400 16px var(--font);
+  color: var(--text);
+}
+
+button.gd-list-row {
+  cursor: pointer;
+}
+
+.gd-mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gd-mark[data-done="true"] {
+  border: 0;
+  background: var(--ok);
+  color: #fff;
+}
+
+.gd-list-label {
+  flex: 1;
+}
+
+.gd-list-go {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 아이폰 홈 화면에 추가 방법 (아래 창, PC는 가운데 창) */
+.gd-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.gd-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: var(--scrim);
+  animation: gd-fade 240ms var(--ease);
+}
+
+.gd-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: 28px;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: gd-up 380ms var(--ease);
+}
+
+.gd-handle {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 8px;
+  border-radius: 3px;
+  background: var(--handle);
+}
+
+.gd-sheet-title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.gd-ios {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gd-ios li {
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--fill);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.gd-ios li > span:nth-child(2) {
+  flex: 1;
+}
+
+.gd-num {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--primary-ink);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gd-ios-icon {
+  color: var(--accent);
+  display: flex;
+}
+
+/* 대화 파일로 시작 창: 길잡이 화면(z-index 40) 위에 */
+.gd-over {
+  position: relative;
+  z-index: 45;
+}
+
+/* 폰 관리 알약의 × (나머지는 백업 알림 bk-nudge 모양 그대로) */
+.gd-pill-x {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* PC (W2): 같은 바탕 가운데 520px 창 하나에서 넘긴다 */
+@media (min-width: 900px) {
+  .gd-frame {
+    flex: none;
+    width: 520px;
+    max-height: min(760px, calc(100vh - 48px));
+    margin: auto;
+    border-radius: 28px;
+    background: var(--sheet);
+    box-shadow: var(--sheet-shadow);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+    overflow: hidden;
+  }
+
+  .gd-top {
+    padding: 8px 16px 0;
+  }
+
+  .gd-body {
+    padding: 12px 28px 24px;
+  }
+
+  .gd-actions {
+    padding: 12px 28px 20px;
+  }
+
+  .gd-sheet {
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    width: 420px;
+    transform: translate(-50%, -50%);
+    animation: gd-pop 300ms var(--ease);
+  }
+}
+
+@keyframes gd-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes gd-up {
+  from {
+    transform: translateY(calc(100% + 20px));
+  }
+}
+
+@keyframes gd-pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes gd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-body,
+  .gd-made,
+  .gd-sheet,
+  .gd-scrim {
+    animation: gd-fade 180ms ease;
+  }
+}

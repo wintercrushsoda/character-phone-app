@@ -1,5 +1,15 @@
 import type { Crop, PhotoMeta } from "@core/photos";
-import type { AccountData, Memo, Message, PairId, Phone, PhoneId, Room } from "@core/types";
+import type {
+  AccountData,
+  Memo,
+  Message,
+  PairId,
+  Phone,
+  PhoneId,
+  Room,
+  SpendLimit,
+  UsageDay,
+} from "@core/types";
 
 /** 모든 폰이 같이 쓰는 저장 칸 (결정 0006) */
 export type CommonPart = "characters" | "personas" | "pairs" | "phones";
@@ -22,6 +32,8 @@ export interface Backend {
   removePairChat(pairId: PairId): Promise<void>;
   /** 폰 하나의 메모를 통째로 저장한다 (그 폰 칸만 덮어씀). 빈 목록이면 칸을 없앤다 */
   savePhoneMemos(phoneId: PhoneId, memos: Memo[]): Promise<void>;
+  /** AI 사용량(하루 묶음 전부)과 비용 한도를 저장한다 */
+  saveUsage(days: UsageDay[], limit: SpendLimit | null): Promise<void>;
   /**
    * 데이터를 통째로 바꾼다 (백업 불러오기, D-04). 지금 데이터는 모두 지운다.
    * photos는 사진 목록(② 내 서버에서 다른 기기에 알릴 것). 사진 내용은 app/photos가 따로 넣는다.

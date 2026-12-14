@@ -183,9 +183,11 @@ test("② 내 서버 화면: 설치 비밀번호(E1) → 기기(E4) → 새 기�
   await owner.getByRole("button", { name: "이 기기 등록" }).click();
   await expect(owner.getByText("등록됨")).toBeVisible();
   await owner.getByRole("button", { name: "다음" }).click();
-  // 2단계 AI 키(E2) → 나중에 → 폰 관리
-  await expect(owner.getByRole("heading", { name: "AI 키" })).toBeVisible();
-  await owner.getByRole("button", { name: "나중에 할게요" }).click();
+  // 등록 다음은 길잡이(W1) ① AI 키 → 나중에 → 폰 관리에 이어서 하기 알약
+  await expect(owner.getByRole("heading", { name: "AI 키 넣기" })).toBeVisible();
+  await expect(owner.getByText("1 / 5")).toBeVisible();
+  await owner.getByRole("button", { name: "나중에", exact: true }).click();
+  await expect(owner.getByText("길잡이 1 / 5까지 했어요")).toBeVisible();
 
   // E4: 메뉴 → 기기
   await owner.getByRole("button", { name: "메뉴" }).click();

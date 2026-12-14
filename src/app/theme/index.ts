@@ -12,5 +12,6 @@ export function phoneColorVars(c: PhoneColors): CSSProperties {
     "--p-soft": c.soft,
   } as CSSProperties;
 }
-export { importKtheme } from "./ktheme";
+export { kakaoAttrs, kakaoVars } from "./kakaoLook";
+export { importKtheme, isApkTheme } from "./ktheme";
 export { resolveTheme, setThemeMode, type ThemeMode, useThemeMode } from "./mode";

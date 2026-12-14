@@ -15,18 +15,26 @@
 }
 
 /* 뒷배경: 지금 폰의 배경을 크게 펴서 흐림 */
+/* 바깥 배경 여러 장 (시안 V1·V2): 가운데와 양옆 폰 배경을 겹쳐 두고 투명도로 바꾼다 */
+.pm-bgs {
+  position: absolute;
+  inset: 0;
+  /* 장마다 쌓는 순서(z-index)가 글자·카드 위로 올라오지 않게 여기서 가둔다 */
+  z-index: 0;
+  overflow: hidden;
+}
+
 .pm-bg {
   position: absolute;
   inset: -80px;
   background: var(--p-bg);
   filter: blur(var(--pm-blur, 48px));
-  transition: background-color 400ms ease;
+  will-change: opacity, transform;
 }
 
 .pm-bg-blob {
   position: absolute;
   border-radius: 50%;
-  transition: background-color 400ms ease;
 }
 
 /* 사진 배경: 블롭 위에 사진을 덮는다. 흐림은 .pm-bg가 한꺼번에 준다 */
@@ -111,6 +119,9 @@
 .pm-sub {
   margin: 2px 0 0;
   white-space: nowrap;
+  /* 이름이 길면 "…"로 줄인다 (캐릭터 × 나 외 n) */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pm-counter {
@@ -166,6 +177,11 @@
     translate 220ms var(--ease),
     scale 120ms var(--ease),
     filter 200ms ease;
+}
+
+/* 넘기는 동안 카드 크기·투명도는 손을 그대로 따라간다 (시안 V1) */
+.pm[data-swiping] .pm-card {
+  transition: none;
 }
 
 .pm-card[data-center="true"] {
@@ -494,6 +510,10 @@
 }
 
 .pm-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 16px;
 }
 
@@ -507,7 +527,7 @@
 }
 
 .pm-menu-value {
-  min-width: 0;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -727,6 +747,156 @@
   }
 
   .pm[data-phase] :is(.pm-head, .pm-dock, .pm-arrow, .pm-card) {
+    animation: none;
+  }
+}
+
+/* 폰 이름: 버튼·키보드로 넘기면 200ms로 바뀌고, 손을 놓은 뒤에도 200ms로 마저 진해진다 */
+.pm-head-text {
+  transition: opacity 200ms ease;
+}
+
+.pm-head-text[data-swap] {
+  animation: mo-fade-in 200ms ease both;
+}
+
+/* 메뉴 묶음 이름표 "모든 폰" · "이 폰" (시안 S3) */
+.pm-menu-section + .pm-menu-section {
+  margin-top: 14px;
+}
+
+.pm-menu-group {
+  margin: 0 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+/* ── 폰 카드 메뉴 · 지운 뒤 알약 (시안 X1·X2) ── */
+.pm {
+  --pm-pop: rgba(36, 34, 40, 0.92);
+  --pm-nudge: rgba(30, 30, 36, 0.72);
+  --pm-ok: #7fd6a0;
+}
+
+:root[data-theme="light"] .pm {
+  --pm-pop: rgba(252, 250, 252, 0.96);
+  --pm-nudge: rgba(250, 248, 251, 0.86);
+  --pm-ok: #1f8f4e;
+}
+
+.pm-ctx-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  padding: 0;
+  border: 0;
+  background: var(--scrim);
+  cursor: default;
+}
+
+.pm-ctx {
+  position: absolute;
+  z-index: 31;
+  width: 250px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--pm-pop);
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  animation: pm-pop-in 220ms var(--ease) both;
+  transform-origin: top right;
+}
+
+.pm[data-wide="true"] .pm-ctx {
+  width: 240px;
+  transform-origin: top left;
+}
+
+@keyframes pm-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+.pm-ctx-item {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: inset 0 -0.5px 0 var(--line);
+}
+
+/* 꾸미기 밑은 굵은 구분선, 지우기는 빨간 글자 */
+.pm-ctx-item:nth-last-child(2) {
+  box-shadow: none;
+}
+
+.pm-ctx-item[data-danger] {
+  height: 56px;
+  padding-top: 6px;
+  color: var(--danger);
+  box-shadow: inset 0 6px 0 var(--line);
+}
+
+.pm-ctx-item:focus-visible {
+  outline: 2px solid var(--text-2);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .pm-ctx-item:hover {
+    background: var(--w08);
+  }
+}
+
+.pm-done {
+  position: absolute;
+  left: 50%;
+  top: 100px;
+  z-index: 25;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 22px;
+  translate: -50% 0;
+  background: var(--pm-nudge);
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text);
+  pointer-events: none;
+  animation: pm-done-in 320ms var(--ease) both;
+}
+
+.pm-done svg {
+  color: var(--pm-ok);
+}
+
+@keyframes pm-done-in {
+  from {
+    opacity: 0;
+    translate: -50% -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-ctx,
+  .pm-done {
     animation: none;
   }
 }

@@ -1,5 +1,15 @@
 import { createSampleData } from "@core/sample";
-import type { AccountData, Memo, Message, PairId, Phone, PhoneId, Room } from "@core/types";
+import type {
+  AccountData,
+  Memo,
+  Message,
+  PairId,
+  Phone,
+  PhoneId,
+  Room,
+  SpendLimit,
+  UsageDay,
+} from "@core/types";
 import type { CommonPart } from "../types";
 
 /**
@@ -18,6 +28,8 @@ const key = {
   rooms: (pairId: string) => `cp:pair:${pairId}:rooms`,
   messages: (pairId: string) => `cp:pair:${pairId}:messages`,
   memos: (phoneId: string) => `cp:phone:${phoneId}:memos`,
+  usage: "cp:common:usage",
+  spendLimit: "cp:common:spendLimit",
 };
 
 function read<T>(name: string, fallback: T): T {
@@ -54,6 +66,7 @@ export function saveAll(data: AccountData) {
       data.memos.filter((m) => m.phoneId === phone.id),
     );
   }
+  saveUsage(data.usage ?? [], data.spendLimit ?? null);
   write(key.version, VERSION);
 }
 
@@ -89,6 +102,8 @@ export function loadExisting(): AccountData | null {
     rooms: pairs.flatMap((p) => read<Room[]>(key.rooms(p.id), [])),
     messages: pairs.flatMap((p) => read<Message[]>(key.messages(p.id), [])),
     memos: phones.flatMap((p) => read<Memo[]>(key.memos(p.id), [])),
+    usage: read<UsageDay[]>(key.usage, []),
+    spendLimit: read<SpendLimit | null>(key.spendLimit, null),
   };
 }
 
@@ -117,4 +132,10 @@ export function removePairChat(pairId: PairId) {
 export function savePhoneMemos(phoneId: PhoneId, memos: Memo[]) {
   if (memos.length === 0) localStorage.removeItem(key.memos(phoneId));
   else write(key.memos(phoneId), memos);
+}
+
+export function saveUsage(days: UsageDay[], limit: SpendLimit | null) {
+  write(key.usage, days);
+  if (limit) write(key.spendLimit, limit);
+  else localStorage.removeItem(key.spendLimit);
 }

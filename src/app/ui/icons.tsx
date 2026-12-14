@@ -41,7 +41,8 @@ export type IconName =
   | "bell"
   | "sparkle"
   | "file"
-  | "coin";
+  | "coin"
+  | "chart";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   sparkle: (
@@ -62,6 +63,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M14.5 9.2a2.6 2.6 0 0 0-2.5-1.4c-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2a2.7 2.7 0 0 1-2.6-1.5M12 6.2v1.6M12 16.2v1.6" />
     </>
   ),
+  chart: <path d="M5 19V11M10 19V6M15 19v-5M20 19V9" />,
   gauge: (
     <>
       <path d="M4.5 16a7.5 7.5 0 1 1 15 0" />

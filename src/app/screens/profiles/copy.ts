@@ -225,11 +225,6 @@ export const COPY = {
     removeBody: "대화는 지워지지 않아요. 페어 담기로 언제든 다시 담을 수 있어요.",
     removeYes: "빼기",
     removed: "뺐어요",
-    deletePhone: "이 폰 지우기",
-    deleteTitle: (phone: string) => `${withObject(phone)} 지울까요?`,
-    deleteBody: "홈 화면 아이콘과 잠금 암호가 사라져요. 담긴 페어와 대화는 그대로 남아요.",
-    deleteYes: "폰 지우기",
-    deleted: "폰을 지웠어요",
   },
 
   /** 새 페어 (시안 J2) */
@@ -393,16 +388,44 @@ export const COPY = {
     readChars: "글자",
     costTitle: "예상 AI 비용",
     costUnknown: "이 모델은 값을 어림하지 못해요",
-    costBody: (parts: number) =>
-      parts > 1
-        ? `내 AI 키로 한 번 나가요. 길어서 ${parts}번에 나눠 읽어요.`
-        : "내 AI 키로 한 번 나가요.",
+    timeTitle: "예상 시간",
+    timeBody: "AI가 몇 묶음씩 함께 읽어요. 창을 닫고 꾸미고 있어도 돼요.",
+    removed: (n: number) =>
+      `꾸밈 코드·상태창·되풀이되는 글 ${n.toLocaleString("ko-KR")}자는 빼고 읽어요.`,
+    rangeTitle: "읽을 범위",
+    rangeSuggested:
+      "대화가 아주 길어서 최근 2,000개부터 읽기를 권해요. 오래된 일까지 넣으려면 전부를 골라요.",
+    rangeLabel: (r: "all" | number) =>
+      r === "all" ? "전부" : `최근 ${r.toLocaleString("ko-KR")}개`,
+    modelTitle: "정리할 모델",
+    modelHint: "먼저 훑는 일은 늘 싼 모델이 해요. 고른 모델은 마지막 정리만 해요.",
+    someone: "상대",
     analyze: "분석하기",
     stop: "그만두기",
     reading: "대화 읽는 중…",
     drafting: "초안 정리하는 중…",
     progress: (done: number, total: number) => `${done} / ${total}`,
-    progressNote: "창을 닫으면 멈춰요. 읽은 묶음까지의 비용은 이미 나가요.",
+    progressNote: "창을 닫아도 뒤에서 계속 읽어요. 그동안 꾸미거나 대화해도 돼요.",
+    background: "뒤에서 계속하기",
+    bgApp: "캐릭터 폰",
+    bgNow: "지금",
+    bgDoneTitle: (name: string) => `${name || "대화"} 대화 정리가 끝났어요`,
+    bgDoneHint: "눌러서 초안 보기",
+    bgStoppedHint: "눌러서 이어 하기",
+    bgStopped: (reason: string, run: { done: number; total: number } | null) =>
+      run && run.done > 0 ? `${reason}. ${run.done}/${run.total}까지 읽어 뒀어요` : reason,
+    tabClosed: (p: { done: number; total: number } | null) =>
+      p && p.done > 0
+        ? `탭을 닫아서 멈췄어요. ${p.done}/${p.total}까지 읽어 뒀어요`
+        : "탭을 닫아서 멈췄어요",
+    limitTitle: (per: "day" | "month") => (per === "day" ? "오늘 한도" : "이번 달 한도"),
+    usageTitle: (per: "day" | "month") => (per === "day" ? "오늘 사용량" : "이번 달 사용량"),
+    nowPct: (n: number) => `지금 ${n}%`,
+    limitCap: (cap: string) => `한도 ${cap}`,
+    costSmall: (dollars: string, won: string, parts: number) =>
+      parts > 1 ? `${dollars} · ${won} · ${parts}묶음으로 나눠 읽어요` : `${dollars} · ${won}`,
+    overStop: "한도를 넘어요. 100%가 되면 중간에 멈춰요. 읽은 데까지는 남아요.",
+    overWarn: "한도를 넘어요. 알림만 뜨고 끝까지 읽어요.",
     resultIntro: "글을 누르면 고칠 수 있어요. 필요 없는 줄은 빼요.",
     groupRelationship: "관계·지금 상황",
     groupMemory: "지금까지의 이야기",
@@ -431,6 +454,36 @@ export const COPY = {
       `관계·이야기를 바꿨어요.${toProfile ? ` ${name} 프로필에도 제안을 넣었어요.` : ""}`,
     empty: "읽을 대화를 찾지 못했어요",
     fileFailed: (name: string) => `${name}을(를) 읽지 못했어요`,
+    // 대화 파일로 시작하기 (시안 N1·N2)
+    startTitle: "캐릭터를 어떻게 시작할까요?",
+    startFile: "대화 파일로 시작",
+    startFileBody: "다른 앱에서 나눈 대화 .txt나 요약을 넣으면 이름·성격·관계를 AI가 채워 줘요.",
+    recommend: "추천",
+    startSelf: "직접 고르고 쓰기",
+    startSelfBody: "있는 캐릭터를 고르거나, 새 캐릭터를 직접 적어요.",
+    introNew: "캐릭터와 페어 초안을 만들어요. 고친 뒤에 한 번에 만들어요.",
+    nameFound: (name: string, from: "title" | "speaker") =>
+      from === "title"
+        ? `파일 머리말에서 캐릭터 이름 "${name}"를 찾았어요`
+        : `대화에서 캐릭터 이름 "${name}"를 찾았어요`,
+    nameMissing: "캐릭터 이름을 찾지 못했어요. 마지막 단계에서 적어 주세요",
+    stepNew: "초안 고치기",
+    groupNewCharacter: "새 캐릭터",
+    nameLabel: "캐릭터 이름",
+    nameFromFile: "파일 머리말에서 찾은 이름이에요",
+    nameFromTalk: "대화에서 찾은 이름이에요",
+    nameNeeded: "이름을 적어 주세요",
+    groupMe: "나",
+    changeMe: "바꾸기",
+    noPersona: "나를 먼저 만들어 주세요",
+    create: (name: string, me: string) => `${name || "캐릭터"} × ${me} 만들기`,
+    createNote: "캐릭터·페어·대화방이 한 번에 생겨요",
+    createNeedsName: "이름을 적으면 만들 수 있어요",
+    madeTitle: (title: string) => `${title} 페어를 만들었어요`,
+    madeBody: (memoryLines: number) =>
+      `이야기 ${memoryLines}줄과 성격·말투를 넣었어요. 고칠 건 페어 편집과 프로필에서 언제든 고쳐요.`,
+    startChat: "대화 시작하기",
+    toList: "페어 목록으로",
     errors: {
       nokey: "AI 설정이 아직 없어요. 폰 관리 → AI 설정에서 키를 넣어 주세요",
       key: "AI 키가 맞지 않아요. AI 설정을 확인해 주세요",
@@ -438,6 +491,7 @@ export const COPY = {
       busy: "AI가 지금 바빠요. 잠시 뒤에 다시 해 주세요",
       offline: "인터넷이 끊겼어요",
       refused: "AI가 이 대화를 정리하지 않았어요",
+      budget: "AI 한도에 닿아 멈췄어요. 설정 → AI 사용량에서 바꿀 수 있어요",
       other: "초안을 만들지 못했어요. 잠시 뒤에 다시 해 주세요",
     },
   },

@@ -1,6 +1,6 @@
 import { useAiSettings } from "@app/ai";
 import { Presence, StatusBar } from "@app/shell";
-import { useAccountData } from "@app/state";
+import { useAccountData, useSpend } from "@app/state";
 import { Avatar, downloadText, Icon, useToast } from "@app/ui";
 import { actsOn, plainActs } from "@core/acts";
 import { PROVIDERS } from "@core/ai";
@@ -80,7 +80,9 @@ export function ChatRoom({
   };
   const [menu, setMenu] = useState<MessageId | null>(null);
   /** 오류 안내의 "AI 설정": 대화방을 떠나지 않고 위에 겹쳐 연다 */
-  const [settings, setSettings] = useState(false);
+  const [settings, setSettings] = useState<false | "ai" | "usage">(false);
+  /** 비용 한도를 "멈추기"로 정했고 다 썼으면 머리 밑에 얇은 줄 (시안 C1) */
+  const stopped = useSpend().blocks;
   const ai = useAiSettings();
 
   const room = data?.rooms.find((r) => r.id === roomId);
@@ -111,7 +113,7 @@ export function ChatRoom({
   const onErrorSub = () => {
     if (chat.error === "limit") {
       window.open(PROVIDERS[ai.provider].limitPageUrl, "_blank", "noopener,noreferrer");
-    } else setSettings(true);
+    } else setSettings("ai");
   };
 
   /** 대화방 하나를 글 파일로 내려받기 (C-11) */
@@ -158,6 +160,15 @@ export function ChatRoom({
         </button>
         <span className="ms-round-gap" aria-hidden="true" />
       </header>
+      {stopped && (
+        <div className="ms-spend-stop" role="status">
+          <span className="ms-spend-dot" aria-hidden="true" />
+          <span className="ms-spend-text">{COPY.spendStop}</span>
+          <button type="button" className="ms-spend-go tap" onClick={() => setSettings("usage")}>
+            {COPY.spendChange}
+          </button>
+        </div>
+      )}
 
       <div className="ms-log">
         <div role="log" aria-label={COPY.log(name)} className="ms-log-inner">
@@ -184,7 +195,10 @@ export function ChatRoom({
             ),
           )}
           {chat.phase === "typing" && <TypingRow name={name} photo={photo} cont={typingCont} />}
-          {chat.error && <ErrorCard kind={chat.error} onSub={onErrorSub} onRetry={chat.retry} />}
+          {/* 비용 한도로 멈춘 것은 카드 대신 머리 밑 줄로 알린다 */}
+          {chat.error && chat.error !== "budget" && (
+            <ErrorCard kind={chat.error} onSub={onErrorSub} onRetry={chat.retry} />
+          )}
           {/* 먼저 톡을 받은 방에서만 알림 권하기 (I-06, 시안 F1 장면 2) */}
           {hasInitiative && <PushChatCard name={name} />}
         </div>
@@ -231,7 +245,14 @@ export function ChatRoom({
           onClose={() => setMenu(null)}
         />
       )}
-      {settings && createPortal(<AiSettings onBack={() => setSettings(false)} />, document.body)}
+      {settings &&
+        createPortal(
+          <AiSettings
+            start={settings === "usage" ? "usage" : undefined}
+            onBack={() => setSettings(false)}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

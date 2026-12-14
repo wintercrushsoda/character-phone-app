@@ -136,3 +136,55 @@ export function removePhone(data: AccountData, phoneId: PhoneId): AccountData {
     memos: data.memos.filter((m) => m.phoneId !== phoneId),
   };
 }
+
+/** 이 폰에만 담긴 페어 (다른 폰에도 담겼으면 빠진다). 폰 지우기 "페어까지"가 지우는 것 (X1·X2) */
+export function pairsOnlyIn(data: AccountData, phoneId: PhoneId): PairId[] {
+  const phone = data.phones.find((p) => p.id === phoneId);
+  if (!phone) return [];
+  const elsewhere = new Set(data.phones.filter((p) => p.id !== phoneId).flatMap((p) => p.pairIds));
+  return phone.pairIds.filter((id) => !elsewhere.has(id));
+}
+
+/** 폰 지우기 창에 보여 줄 개수 (X1·X2). 사진 수는 사진 저장소가 따로 센다 */
+export interface PhoneDeletePlan {
+  /** 이 폰에 담긴 페어 수 */
+  pairs: number;
+  memos: number;
+  /** 이 폰에만 있는 페어 ("페어까지"로 지워지는 것) */
+  onlyPairs: PairId[];
+  /** 이 폰에만 있는 페어의 대화(지우지 않은 메시지) 수 */
+  onlyMessages: number;
+  /** 다른 폰에도 담겨 남는 페어 */
+  sharedPairs: PairId[];
+}
+
+export function phoneDeletePlan(data: AccountData, phoneId: PhoneId): PhoneDeletePlan {
+  const phone = data.phones.find((p) => p.id === phoneId);
+  const onlyPairs = pairsOnlyIn(data, phoneId);
+  const only = new Set(onlyPairs);
+  const rooms = new Set(data.rooms.filter((r) => only.has(r.pairId)).map((r) => r.id));
+  return {
+    pairs: phone?.pairIds.length ?? 0,
+    memos: data.memos.filter((m) => m.phoneId === phoneId).length,
+    onlyPairs,
+    onlyMessages: data.messages.filter((m) => rooms.has(m.roomId) && !m.deleted).length,
+    sharedPairs: (phone?.pairIds ?? []).filter((id) => !only.has(id)),
+  };
+}
+
+/**
+ * 폰과 이 폰에만 있는 페어(대화방·메시지 포함)를 지운다 (X1·X2 "페어까지").
+ * 다른 폰에도 담긴 페어, 캐릭터와 나는 남는다.
+ */
+export function removePhoneAndPairs(data: AccountData, phoneId: PhoneId): AccountData {
+  const only = new Set(pairsOnlyIn(data, phoneId));
+  const next = removePhone(data, phoneId);
+  if (next === data || only.size === 0) return next;
+  const rooms = new Set(next.rooms.filter((r) => only.has(r.pairId)).map((r) => r.id));
+  return {
+    ...next,
+    pairs: next.pairs.filter((p) => !only.has(p.id)),
+    rooms: next.rooms.filter((r) => !only.has(r.pairId)),
+    messages: next.messages.filter((m) => !rooms.has(m.roomId)),
+  };
+}

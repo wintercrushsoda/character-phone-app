@@ -12,6 +12,20 @@ async function openDetail(page: Page, name: string) {
   await page.getByRole("button", { name: "사진·페어·지우기는 자세히" }).click();
 }
 
+/**
+ * 바로 쓰기는 처음 열면 길잡이(W1)부터 뜬다. 길잡이를 시험하지 않는 시험은 이미 닫은 것으로 두고 시작한다.
+ */
+async function skipGuide(page: Page) {
+  await page.addInitScript(() => {
+    if (localStorage.getItem("cp:guide:v1") === null)
+      localStorage.setItem("cp:guide:v1", JSON.stringify({ status: "dismissed" }));
+  });
+}
+
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.includes("길잡이")) await skipGuide(page);
+});
+
 test("① 바로 쓰기: 서버 없이 예시 폰 하나로 시작한다", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "캐릭터의 휴대폰" })).toBeVisible();
@@ -24,6 +38,30 @@ test("① 바로 쓰기: 폰을 열면 잠금화면 → 홈 화면", async ({ pa
   await expect(page).toHaveURL(/#\/p\/[^/]+\/$/);
   await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await expect(page.getByRole("button", { name: "메신저, 안 읽은 메시지 2개" })).toBeVisible();
+});
+
+test("① 바로 쓰기: 탭 제목·아이콘 — 폰 목록은 앱 마크, 폰 안은 폰 이름과 캐릭터 그림 (A2)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("캐릭터 폰");
+  await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute(
+    "href",
+    /icons\/favicon\.svg$/,
+  );
+  await page.getByRole("link", { name: "열기", exact: true }).click();
+  await expect(page).toHaveTitle("캐릭터의 휴대폰 · 캐릭터 폰");
+  await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute(
+    "href",
+    /^data:image\/png/,
+  );
+  // 폰 목록으로 돌아오면 다시 앱 마크
+  await page.goBack();
+  await expect(page).toHaveTitle("캐릭터 폰");
+  await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute(
+    "href",
+    /icons\/favicon\.svg$/,
+  );
 });
 
 test("① 바로 쓰기: 키보드로 넘기고 새로고침해도 데이터가 남는다", async ({ page }) => {
@@ -516,7 +554,7 @@ test("① 바로 쓰기: AI — 키 없음 안내 → AI 설정(키 확인) → 
 
   // 대화방 위에 AI 설정이 열린다. 붙여넣기를 막은 브라우저는 입력칸이 열린다
   await alert.getByRole("button", { name: "AI 설정" }).click();
-  await expect(page.getByRole("heading", { name: "설정", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "앱 설정", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Anthropic에서 키 받기" })).toBeVisible();
   await page.getByRole("button", { name: "붙여넣기" }).click();
   const key = page.getByLabel("Claude API 키");
@@ -853,7 +891,7 @@ test("① 바로 쓰기: 프로필 사진 — 앨범에서 고르기 → 맞추�
   await expect(page.locator(".pf-preview .avatar-photo")).toHaveCount(0);
 });
 
-test("① 바로 쓰기: 앱 아이콘 — 사진으로 바꾸고 저장하면 홈 화면에, 사진을 지우면 기본으로 (L2)", async ({
+test("① 바로 쓰기: 앱 아이콘 — 사진·그림·글자로 바꾸고 저장하면 홈 화면에, 사진을 지우면 기본으로 (L2 · A1)", async ({
   page,
 }) => {
   await page.goto("/");
@@ -861,29 +899,50 @@ test("① 바로 쓰기: 앱 아이콘 — 사진으로 바꾸고 저장하면 �
   await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await page.getByRole("button", { name: "폰 설정", exact: true }).click();
   await page.getByRole("button", { name: "앱 아이콘, 기본" }).click();
+  const kind = (name: string) => page.getByRole("radio", { name, exact: true });
 
-  // 사진첩이 비어 있으면 다른 앨범에서 고른다 → 고른 앱(달력)이 바로 바뀐다
+  // 처음엔 [기본] 칸. 사진 칸에서 사진첩이 비어 있으면 다른 앨범에서 고른다 → 고른 앱(달력)이 바로 바뀐다
+  await expect(kind("기본")).toHaveAttribute("aria-checked", "true");
+  await kind("사진").click();
   await expect(page.getByText("이 폰 사진첩에 사진이 없어요", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "저장" })).toHaveAttribute("aria-disabled", "true");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "다른 앨범에서" }).click();
   await (await chooser).setFiles("tests/e2e/fixtures/sky.jpg");
-  await expect(page.getByRole("button", { name: "달력 아이콘, 내 사진, 고름" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "달력 아이콘, 사진, 고름" })).toBeVisible();
 
   // 메모도 같은 사진으로 → 기본으로 되돌렸다가 다시
   await page.getByRole("button", { name: "메모 아이콘, 기본" }).click();
+  await kind("사진").click();
   await page.getByRole("option", { name: "사진 1" }).click();
   await expect(page.getByRole("option", { name: "사진 1, 고름" })).toBeVisible();
-  await page.getByRole("button", { name: "기본 아이콘으로" }).click();
+  await kind("기본").click();
   await expect(page.getByRole("button", { name: "메모 아이콘, 기본, 고름" })).toBeVisible();
+  await kind("사진").click();
   await page.getByRole("option", { name: "사진 1" }).click();
+
+  // 시계는 그림(하트), 계산기는 글자(2글자까지 + 바탕 색)
+  await page.getByRole("button", { name: "시계 아이콘, 기본" }).click();
+  await kind("그림").click();
+  await page.getByRole("radio", { name: "하트" }).click();
+  await expect(page.getByRole("button", { name: "시계 아이콘, 그림, 고름" })).toBeVisible();
+  await page.getByRole("button", { name: "계산기 아이콘, 기본" }).click();
+  await kind("글자").click();
+  await page.getByRole("textbox", { name: "아이콘 글자" }).fill("서하야");
+  await expect(page.getByRole("textbox", { name: "아이콘 글자" })).toHaveValue("서하");
+  await page.getByRole("radio", { name: "바탕 색 5" }).click();
+  await expect(page.getByRole("button", { name: "계산기 아이콘, 글자, 고름" })).toBeVisible();
+
   await page.getByRole("button", { name: "저장" }).click();
   await expect(page.getByText("홈 화면 아이콘을 바꿨어요")).toBeVisible();
   await page.getByRole("button", { name: "폰 설정으로" }).click();
-  await expect(page.getByRole("button", { name: "앱 아이콘, 내 사진 2개" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "앱 아이콘, 4개 바꿈" })).toBeVisible();
 
-  // 홈 화면: 사진 아이콘 2개, 이름은 그대로
+  // 홈 화면: 그림·글자·사진 아이콘
   await page.getByRole("button", { name: "홈 화면으로" }).click();
+  await expect(page.locator('.home .home-icon[data-face="glyph"]')).toHaveCount(1);
+  await expect(page.locator('.home .home-icon[data-face="text"]')).toHaveText("서하");
+  // 사진 아이콘 2개, 이름은 그대로
   await expect(page.locator(".home .home-icon-photo")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "달력", exact: true })).toBeVisible();
 
@@ -907,7 +966,7 @@ test("① 바로 쓰기: 폰 테마 — 포인트 색·위젯 재질·시계·�
   await page.getByRole("link", { name: "열기", exact: true }).click();
   await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
   await page.getByRole("button", { name: "폰 설정", exact: true }).click();
-  await page.getByRole("button", { name: /^테마, 자동/ }).click();
+  await page.getByRole("button", { name: /^폰 테마, 자동/ }).click();
 
   const save = page.getByRole("button", { name: "저장" });
   await expect(save).toHaveAttribute("aria-disabled", "true");
@@ -919,7 +978,7 @@ test("① 바로 쓰기: 폰 테마 — 포인트 색·위젯 재질·시계·�
   await save.click();
   await expect(page.getByText("테마를 바꿨어요")).toBeVisible();
   await page.getByRole("button", { name: "폰 설정으로" }).click();
-  await expect(page.getByRole("button", { name: "테마, 밤바다" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "폰 테마, 밤바다" })).toBeVisible();
 
   // 폰 틀에 값이 깔린다: 아이콘은 동그라미, 포인트 색 바탕
   await page.getByRole("button", { name: "홈 화면으로" }).click();
@@ -961,10 +1020,12 @@ test("① 바로 쓰기: 채팅방 테마 — 크림 → 내 테마 꾸미기 �
   await (await chooser).setFiles("tests/e2e/fixtures/spring.ktheme");
   await expect(page.getByText("테마를 불러왔어요")).toBeVisible();
   await expect(page.getByRole("radio", { name: "봄날 (불러옴)" })).toBeChecked();
-  await expect(page.locator(".tc-preview .tc-bubble--me")).toHaveCSS(
-    "background-color",
-    "rgb(247, 168, 184)",
-  );
+  // 말풍선은 테마 파일의 그림을 그대로 늘려 쓴다
+  await expect(page.locator(".tc-preview")).toHaveAttribute("data-k-me", "true");
+  const meImage = await page
+    .locator(".tc-preview .tc-bubble--me")
+    .evaluate((el) => getComputedStyle(el, "::before").borderImageSource);
+  expect(meImage).toContain("data:image/png");
   await page.getByRole("button", { name: "봄날 (불러옴) 빼기" }).click();
   await expect(page.getByRole("radio", { name: "기본 (폰 색)" })).toBeChecked();
 
@@ -1078,6 +1139,40 @@ test("① 바로 쓰기: 바깥 배경에 내 사진 — 흐림 0이면 원본�
     .toBeGreaterThan(1000);
 });
 
+test("① 바로 쓰기: 배경에 넣어 보기만 한 사진은 저장할 때 쓴 것만 남는다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "꾸미기" }).click();
+  await page.getByRole("button", { name: "배경", exact: true }).click();
+  await page.getByRole("radio", { name: "따로 고르기" }).click();
+  const pickRow = page.getByRole("listbox", { name: "바깥 배경 고르기" });
+  const addOne = async () => {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "바깥 배경에 쓸 사진 넣기" }).click();
+    await (await chooser).setFiles("tests/e2e/fixtures/sea.jpg");
+  };
+
+  // 저장하지 않고 나가면 넣어 본 사진이 남지 않는다
+  await addOne();
+  await expect(pickRow.getByRole("option", { name: /^사진 1/ })).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("button", { name: "꾸미기" }).click();
+  await page.getByRole("button", { name: "배경", exact: true }).click();
+  await page.getByRole("radio", { name: "따로 고르기" }).click();
+  await expect(pickRow.getByRole("option", { name: /^사진 \d/ })).toHaveCount(0);
+
+  // 두 장 넣어 보고 마지막 것을 저장하면 그 한 장만 남는다
+  await addOne();
+  await expect(pickRow.getByRole("option", { name: /^사진 1/ })).toBeVisible();
+  await addOne();
+  await expect(pickRow.getByRole("option", { name: /^사진 2/ })).toBeVisible();
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByText("꾸미기를 저장했어요")).toBeVisible();
+  await expect(pickRow.getByRole("option", { name: /^사진 \d/ })).toHaveCount(1);
+  await page.reload();
+  await page.getByRole("radio", { name: "따로 고르기" }).click();
+  await expect(pickRow.getByRole("option", { name: /^사진 \d/ })).toHaveCount(1);
+});
+
 test("① 바로 쓰기: 내 앱 폴더의 예시 앱이 홈 빈칸에 뜨고, 값을 기억한다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "열기", exact: true }).click();
@@ -1145,37 +1240,39 @@ test("① 바로 쓰기: 폰 관리 메뉴 편집 — 숨기기 · 순서 바꾸
   await page.getByRole("button", { name: "메뉴" }).click();
   const menu = page.getByRole("dialog", { name: "메뉴" });
   const rows = menu.locator(".pm-menu-label");
-  await expect(rows).toHaveText(["프로필", "기기", "백업", "설정"]);
+  await expect(rows).toHaveText(["프로필", "기기", "백업", "앱 설정", "캐릭터의 휴대폰 설정"]);
+  // 두 묶음: 모든 폰 / 이 폰 (시안 S3)
+  await expect(menu.locator(".pm-menu-group")).toHaveText(["모든 폰", "이 폰"]);
 
-  // 편집: 기기·백업을 숨기고, 설정을 키보드 ↑로 맨 위로
+  // 편집: 기기·백업을 숨기고, 앱 설정을 키보드 ↑로 맨 위로
   await menu.getByRole("button", { name: "편집" }).click();
   await expect(menu.getByText("메뉴 편집")).toBeVisible();
   await expect(menu.getByRole("button", { name: "닫기" })).toHaveCount(0);
   await menu.getByRole("button", { name: "기기 숨기기" }).click();
   await menu.getByRole("button", { name: "백업 숨기기" }).click();
   await expect(menu.getByText("숨긴 항목")).toBeVisible();
-  await menu.getByRole("button", { name: "설정 옮기기" }).focus();
+  await menu.getByRole("button", { name: "앱 설정 옮기기" }).focus();
   await page.keyboard.press("ArrowUp");
-  await expect(menu.getByRole("button", { name: "설정 옮기기" })).toBeFocused();
+  await expect(menu.getByRole("button", { name: "앱 설정 옮기기" })).toBeFocused();
 
-  // 손잡이 끌기: 맨 위 설정을 한 줄 아래로
-  const grip = await menu.getByRole("button", { name: "설정 옮기기" }).boundingBox();
+  // 손잡이 끌기: 맨 위 앱 설정을 한 줄 아래로
+  const grip = await menu.getByRole("button", { name: "앱 설정 옮기기" }).boundingBox();
   if (!grip) throw new Error("손잡이가 없어요");
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
   await page.mouse.down();
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 + 56, { steps: 5 });
   await page.mouse.up();
   await menu.getByRole("button", { name: "완료" }).click();
-  await expect(rows).toHaveText(["프로필", "설정"]);
+  await expect(rows).toHaveText(["프로필", "앱 설정", "캐릭터의 휴대폰 설정"]);
 
   // 새로고침해도 남는다
   await page.reload();
   await page.getByRole("button", { name: "메뉴" }).click();
-  await expect(rows).toHaveText(["프로필", "설정"]);
+  await expect(rows).toHaveText(["프로필", "앱 설정", "캐릭터의 휴대폰 설정"]);
 
   // 다 숨기면 안내 카드, 편집 단추는 남는다
   await menu.getByRole("button", { name: "편집" }).click();
-  for (const name of ["프로필", "설정"]) {
+  for (const name of ["프로필", "앱 설정", "캐릭터의 휴대폰 설정"]) {
     await menu.getByRole("button", { name: `${name} 숨기기` }).click();
   }
   await menu.getByRole("button", { name: "완료" }).click();
@@ -1252,11 +1349,12 @@ test("① 바로 쓰기: 예전 메뉴 편집(캐릭터·나)은 프로필 한 �
   await page.goto("/");
   await page.getByRole("button", { name: "메뉴" }).click();
   await expect(page.getByRole("dialog", { name: "메뉴" }).locator(".pm-menu-label")).toHaveText([
-    "설정",
+    "앱 설정",
     "프로필",
     "기기",
     // 예전 배치에 없던 새 줄(백업)은 맨 뒤에 붙는다
     "백업",
+    "캐릭터의 휴대폰 설정",
   ]);
 });
 
@@ -1373,10 +1471,9 @@ test("① 바로 쓰기: 하루 한도 — 닿으면 잠금화면에 알림 → 
   const cap = page.getByRole("button", { name: /캐릭터 폰.*오늘 먼저 톡을 다 썼어요/ });
   await expect(cap).toBeVisible();
   await cap.click();
-  await expect(page.getByRole("heading", { name: "설정" })).toBeVisible();
+  // 알림을 누르면 설정 › AI 사용량 › 먼저 톡 하루 한도 칸으로 바로 간다 (시안 C2)
+  await expect(page.getByRole("heading", { name: "먼저 톡 하루 한도" })).toBeVisible();
   await expect(page.getByText("1 / 1회")).toBeVisible();
-  // 바로 쓰기에는 알림이 없다: 설정의 알림 줄은 "내 서버 버전에서" (I-06)
-  await expect(page.getByRole("button", { name: /먼저 톡 알림.*내 서버 버전에서/ })).toBeVisible();
 
   // 한 칸 늘리기 → 끄기는 확인 창을 거친다
   await page.getByRole("button", { name: "모두 합쳐서 늘리기" }).click();
@@ -1389,6 +1486,10 @@ test("① 바로 쓰기: 하루 한도 — 닿으면 잠금화면에 알림 → 
     "false",
   );
   await expect(page.getByText("한도가 꺼져 있어요. 먼저 톡이 횟수 제한 없이 와요.")).toBeVisible();
+  // 바로 쓰기에는 알림이 없다: 설정의 알림 줄은 "내 서버 버전에서" (I-06)
+  await page.goto("/#/settings/ai/");
+  await expect(page.getByRole("heading", { name: "설정" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /먼저 톡 알림.*내 서버 버전에서/ })).toBeVisible();
 
   // 하루 한 번: 다시 와도 알림은 없다
   await page.goto("/");
@@ -1422,6 +1523,7 @@ test("① 바로 쓰기: 백업 — 내보내기 → 다른 브라우저에서 �
 
   // 새 브라우저 (예시 폰 하나)에서 불러온다
   const other = await (await browser.newContext({ baseURL: info.project.use.baseURL })).newPage();
+  await skipGuide(other);
   await other.goto("/");
   await expect(other.getByRole("heading", { name: "캐릭터의 휴대폰" })).toBeVisible();
   await other.getByRole("button", { name: "메뉴" }).click();
@@ -1464,7 +1566,11 @@ test("① 바로 쓰기: 다른 곳 대화 가져오기 — .txt 올리기 → �
     personality: ["다정하지만 잘 삐친다"],
     speech: ["왔어? 오늘 좀 늦었네."],
   };
-  const sent = await mockClaude(page, [{ text: `정리했어요\n${JSON.stringify(draft)}` }]);
+  // 1차 메모(싼 모델) → 정리(고른 모델) 두 번 부른다
+  const sent = await mockClaude(page, [
+    { text: JSON.stringify(draft), delayMs: 1500 },
+    { text: `정리했어요\n${JSON.stringify(draft)}` },
+  ]);
   await seedThreePhones(page);
   await page.goto("/");
   await page.getByRole("button", { name: "메뉴" }).click();
@@ -1507,8 +1613,18 @@ test("① 바로 쓰기: 다른 곳 대화 가져오기 — .txt 올리기 → �
   // ② 확인: 읽은 양과 예상 비용
   await expect(dialog.getByText("확인", { exact: true })).toBeVisible();
   await expect(dialog.locator(".it-stat b")).toHaveText(["1", "4", /\d+/]);
-  await expect(dialog.getByText(/^\$0\.\d\d|\$0\.01 미만/)).toBeVisible();
+  await expect(dialog.locator(".it-cost-num").first()).toHaveText(/^\$0\.\d\d|\$0\.01 미만/);
+  // 모델별 값을 견줘 고를 수 있다
+  await expect(dialog.getByRole("radio", { name: /Haiku 5\.5/ })).toBeVisible();
   await dialog.getByRole("button", { name: "분석하기" }).click();
+  // 뒤에서 계속하기: 창을 닫아도 분석은 계속되고, 진행 알약이 보인다 (시안 I3·I4)
+  await dialog.getByRole("button", { name: "뒤에서 계속하기" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /서하 가져오기 열기: 대화 읽는 중/ }),
+  ).toBeVisible();
+  // 끝나면 배너가 뜨고, 누르면 결과 초안이 열린다
+  await page.getByRole("button", { name: /서하 대화 정리가 끝났어요/ }).click();
 
   // ③ 결과 초안: AI에게 이 앱의 이름으로 대화를 보냈다
   await expect(dialog.getByText("결과 초안")).toBeVisible();
@@ -1541,4 +1657,403 @@ test("① 바로 쓰기: 다른 곳 대화 가져오기 — .txt 올리기 → �
   await expect(page.getByRole("textbox", { name: "지금까지의 이야기" })).toHaveValue(
     /둘이 강릉 바다에 다녀왔다$/,
   );
+});
+
+test("① 바로 쓰기 길잡이: 처음 열면 다섯 단계 → 직접 만든 페어 → 준비 끝 목록", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/#\/setup\/guide\/$/);
+  await expect(page.getByRole("heading", { name: "AI 키 넣기" })).toBeVisible();
+  // ① 키가 없으면 다음은 꺼져 있다 → 건너뛰기
+  await expect(page.getByRole("button", { name: "다음" })).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "이 단계 건너뛰기" }).click();
+
+  // ② 직접 고르고 쓰기 → 새 페어 화면에서 만들면 길잡이로 돌아온다
+  await expect(page.getByRole("heading", { name: "첫 캐릭터 만들기" })).toBeVisible();
+  await page.getByRole("button", { name: /직접 고르고 쓰기/ }).click();
+  // 새 페어 화면은 두 카드를 다시 묻지 않고 캐릭터 고르기부터 연다
+  await expect(page).toHaveURL(/#\/phones\/[^/]+\/pairs\/new\/$/);
+  await page.getByRole("radio").first().click();
+  await page.getByRole("radio", { name: /^나/ }).click();
+  await page.getByRole("button", { name: "만들기", exact: true }).click();
+  await expect(page).toHaveURL(/#\/setup\/guide\/$/);
+  await expect(page.getByText("새 페어 화면에서 직접 만들었어요")).toBeVisible();
+  await page.getByRole("button", { name: "다음" }).click();
+
+  // ③ 먼저 톡: 기본 보통, 고르면 예시 말이 바뀐다
+  await expect(page.getByRole("radio", { name: "보통" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "자주" }).click();
+  await expect(page.getByText("자주 먼저 연락해요")).toBeVisible();
+  await page.getByRole("button", { name: "다음" }).click();
+
+  // ④ 바로 쓰기는 알림·설치가 없어서 안내만
+  await expect(page.getByText("내 서버 버전에서 쓸 수 있어요")).toBeVisible();
+  await page.getByRole("button", { name: "다 했어요" }).click();
+
+  // ⑤ 준비 끝: 건너뛴 AI 키만 "지금 하기"
+  await expect(page.getByRole("heading", { name: "준비 끝!" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /건너뜀 · 지금 하기/ })).toHaveCount(1);
+  await page.getByRole("button", { name: /AI 키.*지금 하기/ }).click();
+  await expect(page.getByRole("heading", { name: "AI 키 넣기" })).toBeVisible();
+});
+
+test("① 바로 쓰기 길잡이: 나중에 → 이어서 하기 알약 → × → 설정에서 다시 열기", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "이 단계 건너뛰기" }).click();
+  await page.getByRole("button", { name: "나중에", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "캐릭터의 휴대폰" })).toBeVisible();
+  const pill = page.getByText("길잡이 2 / 5까지 했어요");
+  await expect(pill).toBeVisible();
+  // 새로 고침해도 길잡이가 다시 튀어나오지 않고 알약으로 남는다
+  await page.reload();
+  await expect(pill).toBeVisible();
+  await page.getByRole("button", { name: "이어서 하기" }).click();
+  await expect(page.getByRole("heading", { name: "첫 캐릭터 만들기" })).toBeVisible();
+  await page.getByRole("button", { name: "나중에", exact: true }).click();
+
+  // ×로 닫으면 알약은 사라지고, 설정의 "길잡이 다시 열기"로만 연다
+  await page.getByRole("button", { name: "길잡이 알림 닫기" }).click();
+  await expect(pill).toBeHidden();
+  await page.goto("/#/settings/ai/");
+  await page.getByRole("button", { name: "길잡이 다시 열기" }).click();
+  await expect(page.getByRole("heading", { name: "AI 키 넣기" })).toBeVisible();
+});
+
+test("① 바로 쓰기: 대화 파일로 새 페어 시작 — 이름 찾기 → 초안 고치기 → 캐릭터·페어·대화방 한 번에 (N1)", async ({
+  page,
+}) => {
+  await withClaudeKey(page);
+  const draft = {
+    relationship: ["윤재와 나는 오래된 소꿉친구다"],
+    memory: ["둘이 옥상에서 별을 봤다"],
+    personality: ["무뚝뚝하지만 잘 챙긴다"],
+    speech: ["밥은 먹었냐"],
+  };
+  await mockClaude(page, [{ text: JSON.stringify(draft) }, { text: JSON.stringify(draft) }]);
+  await seedThreePhones(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "서하의 휴대폰" })).toBeVisible();
+  await page.getByRole("button", { name: "꾸미기" }).click();
+  await page.getByRole("button", { name: "페어", exact: true }).click();
+  await page.getByRole("button", { name: "페어 담기" }).click();
+  await page.getByRole("button", { name: "새 페어 만들기" }).click();
+
+  // 캐릭터가 비어 있으면 시작 카드 두 개
+  await expect(page.getByText("캐릭터를 어떻게 시작할까요?")).toBeVisible();
+  await page.getByRole("button", { name: /대화 파일로 시작/ }).click();
+  const dialog = page.getByRole("dialog", { name: "대화 파일로 시작" });
+  const txt = [
+    "﻿# 윤재 대화 기록",
+    "# 메시지 수: 2",
+    "",
+    "[윤재]",
+    "밥은 먹었냐",
+    "",
+    "[나]",
+    "응",
+    "",
+  ];
+  await page.getByTestId("import-file").setInputFiles({
+    name: "윤재.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(txt.join("\n")),
+  });
+  await expect(dialog.getByText('파일 머리말에서 캐릭터 이름 "윤재"를 찾았어요')).toBeVisible();
+  await dialog.getByRole("button", { name: "다음" }).click();
+  await expect(dialog.getByText("예상 시간")).toBeVisible();
+  await expect(dialog.getByText("약 2분")).toBeVisible();
+  await dialog.getByRole("button", { name: "분석하기" }).click();
+
+  // ③ 초안 고치기: 찾은 이름이 들어 있고, 지우면 만들기가 꺼진다
+  await expect(dialog.getByText("초안 고치기")).toBeVisible();
+  const nameBox = dialog.getByRole("textbox", { name: "캐릭터 이름" });
+  await expect(nameBox).toHaveValue("윤재");
+  await nameBox.fill("");
+  await expect(dialog.getByRole("button", { name: /만들기$/ })).toBeDisabled();
+  await nameBox.fill("윤재");
+  await dialog.getByRole("button", { name: "윤재 × 나 만들기" }).click();
+
+  // 완료 → 대화 시작하기
+  await expect(dialog.getByText("윤재 × 나 페어를 만들었어요")).toBeVisible();
+  await dialog.getByRole("button", { name: "대화 시작하기" }).click();
+  await expect(page).toHaveURL(/#\/p\/[^/]+\/$/);
+
+  // 프로필에 캐릭터가 생기고, 페어에 이야기가 들어 있다
+  await page.goto("/");
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await page.getByRole("button", { name: "프로필", exact: true }).click();
+  await expect(page.getByText("윤재", { exact: true }).first()).toBeVisible();
+
+  // 새 폰도 같은 카드로 시작한다
+  await page.goto("/#/phones/new/");
+  await page.getByRole("button", { name: /대화 파일로 시작/ }).click();
+  await expect(page.getByRole("dialog", { name: "대화 파일로 시작" })).toBeVisible();
+});
+
+test("① 바로 쓰기: AI 사용량 · 한도 — 쓴 만큼 기록, 한도에 닿으면 배너와 멈춤 줄 (시안 C1·C2)", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-14T12:00:00+09:00") });
+  await withClaudeKey(page);
+  const sent = await mockClaude(page, [{ text: "잘 왔어" }]);
+  await page.goto("/");
+  // 첫 실행에 예시 데이터가 저장된 다음 한도를 넣는다 (아주 작은 한도, 닿으면 멈추기)
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "cp:common:spendLimit",
+      JSON.stringify({
+        on: true,
+        period: "month",
+        unit: "usd",
+        dollars: 0.0001,
+        tokens: 40,
+        atLimit: "stop",
+        updatedAt: 1,
+      }),
+    ),
+  );
+  await page.reload();
+  await page.getByRole("link", { name: "열기", exact: true }).click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await page.getByRole("button", { name: /^메신저/ }).click();
+  await page.locator(".ms-friend", { hasText: "캐릭터" }).click();
+  const box = page.getByRole("textbox", { name: "메시지 보내기" });
+  await box.fill("나 왔어");
+  await box.press("Enter");
+  await expect(page.getByRole("button", { name: /^캐릭터: 잘 왔어/ })).toBeVisible({
+    timeout: 8000,
+  });
+
+  // 한도를 넘었다: 대화방에 멈춤 줄, 위에 배너. 대화 옆에 금액은 없다
+  await expect(page.getByText("한도에 닿아 AI 답장을 멈췄어요. 보낸 말은 저장돼요.")).toBeVisible();
+  await expect(page.getByText("AI 한도에 닿아 답장을 멈췄어요")).toBeVisible();
+  const before = sent.length;
+  await box.fill("또 왔어");
+  await box.press("Enter");
+  await page.clock.runFor(2000);
+  expect(sent.length).toBe(before);
+
+  // "한도 바꾸기" → 사용량 화면. 이번 달 쓴 돈이 기록돼 있다
+  await page.getByRole("button", { name: "한도 바꾸기" }).click();
+  await expect(page.getByRole("heading", { name: "AI 사용량" })).toBeVisible();
+  await expect(page.getByText("$0.001 미만").first()).toBeVisible();
+  await expect(page.getByText("이번 달 한도 $0.001 미만 중 440%")).toBeVisible();
+});
+
+test("① 바로 쓰기: 가져오기 — 탭을 닫으면 멈췄다가, 다시 열고 알약을 누르면 이어서 읽는다 (I3·I4)", async ({
+  page,
+}) => {
+  await withClaudeKey(page);
+  const draft = { relationship: ["연인"], memory: ["바다에 감"], personality: [], speech: [] };
+  await mockClaude(page, [
+    { text: JSON.stringify(draft), delayMs: 4000 },
+    { text: JSON.stringify(draft) },
+    { text: JSON.stringify(draft) },
+  ]);
+  await seedThreePhones(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await page.getByRole("button", { name: "프로필", exact: true }).click();
+  await openDetail(page, "서하");
+  await page.getByRole("button", { name: "캐릭터 지우기" }).click();
+  await page.getByRole("button", { name: "페어로 가기" }).click();
+  await page.getByRole("button", { name: /다른 곳 대화 가져오기/ }).click();
+  const dialog = page.getByRole("dialog", { name: "다른 곳 대화 가져오기" });
+  await page.getByTestId("import-file").setInputFiles({
+    name: "서하.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      ["﻿# 서하 대화 기록", "", "[서하]", "왔어?", "", "[나]", "응", ""].join("\n"),
+    ),
+  });
+  await dialog.getByRole("button", { name: "다음" }).click();
+  await dialog.getByRole("button", { name: "분석하기" }).click();
+  await expect(dialog.getByRole("button", { name: "뒤에서 계속하기" })).toBeVisible();
+
+  // 이 브라우저에 남겨 둘 때까지 기다린 뒤, 탭을 닫았다 다시 연 것처럼 새로 불러오면 멈춤 알약이 남아 있다
+  await page.waitForFunction(
+    () =>
+      new Promise((ok) => {
+        const r = indexedDB.open("cp-import");
+        r.onsuccess = () => {
+          const keys = r.result.transaction("jobs").objectStore("jobs").getAllKeys();
+          keys.onsuccess = () => ok(keys.result.length > 0);
+        };
+        r.onerror = () => ok(false);
+      }),
+  );
+  await page.reload();
+  const pill = page.getByRole("button", { name: /서하 가져오기 열기: 멈춤 · 이어 하기/ });
+  await expect(pill).toBeVisible();
+  await pill.click();
+  await expect(dialog.getByText("결과 초안")).toBeVisible();
+  await expect(pill).toHaveCount(0);
+});
+
+test("① 바로 쓰기: 설정 정리 — 앱 설정(모든 폰) ↔ 폰 설정(이 폰) 오가기 (시안 S3·S4)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await page.getByRole("dialog", { name: "메뉴" }).getByRole("button", { name: "앱 설정" }).click();
+  await expect(page.getByRole("heading", { name: "앱 설정", exact: true })).toBeVisible();
+  await expect(page.getByText("모든 폰에 똑같이 적용")).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "앱 밝기" })).toBeVisible();
+
+  // 가는 길 카드 → 그 폰에 들어가 폰 설정이 열린다
+  await page.getByRole("button", { name: /폰마다 다른 설정은 폰 안에서/ }).click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
+  await expect(page.getByText("이 폰에만 적용 · 캐릭터의 휴대폰")).toBeVisible();
+
+  // 맨 아래 줄 → 폰 밖 앱 설정
+  await page.getByRole("button", { name: /AI · 사용량 · 백업은 앱 설정에서/ }).click();
+  await expect(page.getByRole("heading", { name: "앱 설정", exact: true })).toBeVisible();
+  // 앱 설정 안에서 백업(내보내기)으로 바로 간다
+  await page.getByRole("button", { name: /백업 · 내보내기/ }).click();
+  await expect(page.getByRole("heading", { name: "백업" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "파일로 내보내기" })).toBeVisible();
+
+  // 메뉴 "이 폰" 묶음 → 폰 설정
+  await page.goto("/");
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await page
+    .getByRole("dialog", { name: "메뉴" })
+    .getByRole("button", { name: "캐릭터의 휴대폰 설정" })
+    .click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
+});
+
+test("① 바로 쓰기: 폰 지우기 — 카드 메뉴(오른쪽 클릭) → 폰만 지우기, 이름이 맞아야 지운다 (시안 X1·X2)", async ({
+  page,
+}) => {
+  await seedThreePhones(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "서하의 휴대폰" })).toBeVisible();
+  const pairsBefore = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("cp:common:pairs") ?? "[]").length,
+  );
+
+  // 가운데 폰 카드 오른쪽 클릭 → 카드 메뉴
+  await page.getByRole("link", { name: "서하의 휴대폰 열기" }).click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "서하의 휴대폰 메뉴" });
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    "폰 설정 열기",
+    "이름 바꾸기",
+    "꾸미기",
+    "이 폰 지우기",
+  ]);
+  await menu.getByRole("menuitem", { name: "이 폰 지우기" }).click();
+
+  // 1단계: 폰만 지우기가 기본
+  const sheet = page.getByRole("dialog", { name: "폰 지우기" });
+  await expect(sheet.getByText("서하의 휴대폰을 지울까요?")).toBeVisible();
+  await expect(sheet.getByRole("radio", { name: /폰만 지우기/ })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(sheet.getByText("캐릭터와 나(프로필)는 어느 쪽이든 지우지 않아요.")).toBeVisible();
+  await sheet.getByRole("button", { name: "다음" }).click();
+
+  // 2단계: 이름이 틀리면 안 지워진다
+  await expect(sheet.getByText("되돌릴 수 없어요")).toBeVisible();
+  const field = sheet.getByLabel(/확인을 위해 폰 이름/);
+  await field.fill("서하");
+  await expect(sheet.getByRole("button", { name: "폰 지우기" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await field.press("Enter");
+  await expect(sheet).toBeVisible();
+  await field.fill("서하의 휴대폰");
+  await sheet.getByRole("button", { name: "폰 지우기" }).click();
+
+  // 지운 뒤: 옆 폰이 가운데, 알약, 페어는 그대로
+  await expect(sheet).toBeHidden();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: /서하의 휴대폰을 지웠어요 · 페어 \d+개는 남아 있어요/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "도윤의 휴대폰" })).toBeVisible();
+  await expect(page.getByText("1 / 2")).toBeVisible();
+  const after = await page.evaluate(() => ({
+    phones: JSON.parse(localStorage.getItem("cp:common:phones") ?? "[]").length,
+    pairs: JSON.parse(localStorage.getItem("cp:common:pairs") ?? "[]").length,
+  }));
+  expect(after).toEqual({ phones: 2, pairs: pairsBefore });
+});
+
+test("① 바로 쓰기: 폰 지우기 — 폰 설정 맨 아래 → 페어까지 지우기 (시안 X1·X2)", async ({
+  page,
+}) => {
+  await seedThreePhones(page);
+  await page.goto("/");
+  // 카드 메뉴 "폰 설정 열기" → 잠금 풀고 폰 설정
+  await page.getByRole("link", { name: "서하의 휴대폰 열기" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "폰 설정 열기" }).click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await expect(page.getByRole("heading", { name: "폰 설정" })).toBeVisible();
+  const pairsBefore = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("cp:common:pairs") ?? "[]").length,
+  );
+
+  await page.getByRole("button", { name: "이 폰 지우기" }).click();
+  const sheet = page.getByRole("dialog", { name: "폰 지우기" });
+  await sheet.getByRole("radio", { name: /페어까지 지우기/ }).click();
+  await sheet.getByRole("button", { name: "다음" }).click();
+  await sheet.getByLabel(/확인을 위해 폰 이름/).fill("서하의 휴대폰");
+  await sheet.getByRole("button", { name: /폰과 페어 \d+개 지우기/ }).click();
+
+  // 폰 목록으로 나와 알약, 이 폰에만 있던 페어는 사라지고 캐릭터는 남는다
+  await expect(
+    page.getByRole("status").filter({ hasText: /서하의 휴대폰과 페어 \d+개를 지웠어요/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "도윤의 휴대폰" })).toBeVisible();
+  const after = await page.evaluate(() => ({
+    phones: JSON.parse(localStorage.getItem("cp:common:phones") ?? "[]").length,
+    pairs: JSON.parse(localStorage.getItem("cp:common:pairs") ?? "[]").length,
+    characters: JSON.parse(localStorage.getItem("cp:common:characters") ?? "[]").length,
+  }));
+  expect(after.phones).toBe(2);
+  expect(after.pairs).toBeLessThan(pairsBefore);
+  expect(after.characters).toBeGreaterThan(0);
+});
+
+test('① 바로 쓰기: 폰 카드 메뉴 "이름 바꾸기" → 폰 설정의 이름 창이 바로 열린다', async ({
+  page,
+}) => {
+  await seedThreePhones(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "서하의 휴대폰 열기" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "이름 바꾸기" }).click();
+  await page.getByRole("button", { name: "위로 밀어서 열기" }).click();
+  await expect(page.getByRole("dialog", { name: "폰 이름 바꾸기" })).toBeVisible();
+});
+
+test("① 바로 쓰기 길잡이: 다시 열어도 폰이 늘지 않고, 이미 만든 페어는 끝난 것으로 본다", async ({
+  page,
+}) => {
+  await seedThreePhones(page);
+  await skipGuide(page);
+  await page.goto("/");
+  const phones = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("cp:common:phones") ?? "[]").length);
+  const before = await phones();
+  await page.goto("/#/settings/ai/");
+  await page.getByRole("button", { name: "길잡이 다시 열기" }).click();
+  await expect(page.getByRole("heading", { name: "AI 키 넣기" })).toBeVisible();
+  await page.getByRole("button", { name: "이 단계 건너뛰기" }).click();
+  // ② 이미 페어가 있으니 카드 대신 "이미 만들어 둔 페어예요", 다음이 켜져 있다
+  await expect(page.getByText("이미 만들어 둔 페어예요")).toBeVisible();
+  await expect(page.getByRole("button", { name: "다음" })).toHaveAttribute(
+    "aria-disabled",
+    "false",
+  );
+  await page.getByRole("button", { name: "나중에", exact: true }).click();
+  await page.reload();
+  await expect(page.getByText("길잡이 2 / 5까지 했어요")).toBeVisible();
+  expect(await phones()).toBe(before);
 });

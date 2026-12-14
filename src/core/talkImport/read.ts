@@ -28,6 +28,8 @@ export interface ReadTalk {
   /** 대화 기록에서 알아낸 이름 (모르면 "") */
   characterName: string;
   meName: string;
+  /** 캐릭터 이름을 어디서 찾았나: 머리말(제목 줄) · 화자 이름 · 못 찾음 */
+  nameFrom: "title" | "speaker" | "";
   /** 대화 기록이 아닐 때 쓰는 글 전체 */
   plain: string;
   /** 글자 수 (빈칸 포함) */
@@ -61,7 +63,7 @@ export function readTalk(source: string, text: string): ReadTalk | null {
   }
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
   const speakers = top.filter(([, n]) => n >= 2).map(([name]) => name);
-  if (speakers.length === 0) return plainOf(source, clean);
+  if (speakers.length === 0) return plainOf(source, clean, titleName);
 
   const first = rows
     .slice(start)
@@ -87,12 +89,13 @@ export function readTalk(source: string, text: string): ReadTalk | null {
     } else if (!SEPARATOR.test(row.trim())) body.push(row);
   }
   flush();
-  if (lines.length === 0) return plainOf(source, clean);
+  if (lines.length === 0) return plainOf(source, clean, titleName);
   return {
     source,
     lines,
     characterName,
     meName,
+    nameFrom: characterName === titleName ? "title" : "speaker",
     plain: "",
     chars: lines.reduce((n, l) => n + l.text.length, 0),
   };
@@ -105,7 +108,27 @@ function pickCharacter(speakers: string[], titleName: string, first: string): st
   return first || speakers[0] || "";
 }
 
-function plainOf(source: string, text: string): ReadTalk {
+/** 대화 기록 모양이 아닌 글. 머리말 제목이 있으면 그 이름은 남긴다 */
+function plainOf(source: string, text: string, titleName: string): ReadTalk {
   const plain = text.trim();
-  return { source, lines: [], characterName: "", meName: "", plain, chars: plain.length };
+  return {
+    source,
+    lines: [],
+    characterName: titleName,
+    meName: "",
+    nameFrom: titleName ? "title" : "",
+    plain,
+    chars: plain.length,
+  };
+}
+
+/** 여러 글에서 캐릭터 이름 찾기: 머리말에서 먼저, 없으면 화자 이름에서 (시안 N1) */
+export function findCharacterName(talks: readonly ReadTalk[]): {
+  name: string;
+  from: ReadTalk["nameFrom"];
+} {
+  const t =
+    talks.find((x) => x.nameFrom === "title" && x.characterName) ??
+    talks.find((x) => x.nameFrom === "speaker" && x.characterName);
+  return t ? { name: t.characterName, from: t.nameFrom } : { name: "", from: "" };
 }

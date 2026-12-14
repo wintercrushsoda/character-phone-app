@@ -52,7 +52,7 @@ import "./my-app.css";
 
 const app: CustomApp = {
   name: "앱 이름", // 홈 아이콘 아래 글자. 4~5글자가 보기 좋아요
-  icon: "🌤", // 이모지 한 개
+  icon: "star", // 그림 이름(아래 표) 또는 이모지 한 개("🌤")
   App: ({ phone, now, close }) => {
     // 여기에 화면을 만들어요
     return <div className="my-app">안녕하세요</div>;
@@ -61,6 +61,8 @@ const app: CustomApp = {
 
 export default app;
 ```
+
+아이콘 그림 이름은 다른 아이콘과 같은 굵기로 그린 것들이에요: `water`(물방울), `heart`(하트), `star`(별), `moon`(달), `note`(음표), `cup`(컵), `book`(책), `camera`(카메라), `leaf`(잎), `cloud`(구름), `gift`(선물), `home`(집), `sparkle`(반짝), `cat`(고양이), `ribbon`(리본), `flower`(꽃), `key`(열쇠).
 
 ### 앱이 받는 것
 

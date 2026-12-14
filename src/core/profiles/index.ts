@@ -15,10 +15,14 @@ export {
   createPairInPhone,
   movePairInPhone,
   PHONE_PALETTES,
+  type PhoneDeletePlan,
+  pairsOnlyIn,
   paletteOf,
+  phoneDeletePlan,
   phonesOfPair,
   removePairFromPhone,
   removePhone,
+  removePhoneAndPairs,
   samePairs,
 } from "./phones";
 export type { PairLink, PeopleRow, PhonePairRow } from "./view";

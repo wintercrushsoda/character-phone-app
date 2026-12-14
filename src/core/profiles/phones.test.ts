@@ -7,10 +7,13 @@ import {
   createPairInPhone,
   movePairInPhone,
   PHONE_PALETTES,
+  pairsOnlyIn,
   paletteOf,
+  phoneDeletePlan,
   phonesOfPair,
   removePairFromPhone,
   removePhone,
+  removePhoneAndPairs,
   samePairs,
 } from "./phones";
 import { pairsInPhone, pairsNotInPhone } from "./view";
@@ -108,5 +111,40 @@ describe("폰의 페어 목록", () => {
     expect(inside.length + outside.length).toBe(d.pairs.length);
     expect(outside[0]?.otherPhones).toEqual([second(d).name]);
     expect(inside[0]?.rooms).toBeGreaterThan(0);
+  });
+});
+
+describe("폰 지우기 · 페어까지 (X1·X2)", () => {
+  it("다른 폰에도 담긴 페어는 남기고, 이 폰에만 있는 페어와 대화만 지운다", () => {
+    const d0 = sample();
+    const shared = second(d0).pairIds[0] as PairId;
+    const d = addPairToPhone(d0, first(d0).id, shared);
+    const only = pairsOnlyIn(d, first(d).id);
+    expect(only).not.toContain(shared);
+    expect(only.length).toBe(first(d).pairIds.length - 1);
+
+    const plan = phoneDeletePlan(d, first(d).id);
+    expect(plan.pairs).toBe(first(d).pairIds.length);
+    expect(plan.sharedPairs).toEqual([shared]);
+    expect(plan.onlyPairs).toEqual(only);
+
+    const out = removePhoneAndPairs(d, first(d).id);
+    expect(out.phones.some((p) => p.id === first(d).id)).toBe(false);
+    expect(out.pairs.some((p) => p.id === shared)).toBe(true);
+    for (const id of only) {
+      expect(out.pairs.some((p) => p.id === id)).toBe(false);
+      expect(out.rooms.some((r) => r.pairId === id)).toBe(false);
+    }
+    const roomsLeft = new Set(out.rooms.map((r) => r.id));
+    expect(out.messages.every((m) => roomsLeft.has(m.roomId))).toBe(true);
+    // 캐릭터와 나는 그대로
+    expect(out.characters).toBe(d.characters);
+    expect(out.personas).toBe(d.personas);
+  });
+
+  it("없는 폰이면 그대로", () => {
+    const d = sample();
+    expect(removePhoneAndPairs(d, "nope" as PhoneId)).toBe(d);
+    expect(pairsOnlyIn(d, "nope" as PhoneId)).toEqual([]);
   });
 });

@@ -10,7 +10,7 @@ const GOAL = 8;
 
 const app: CustomApp = {
   name: "물 마시기",
-  icon: "💧",
+  icon: "water",
   App: ({ phone, now }) => {
     const today = new Date(now).toDateString();
     const [log, setLog] = useAppMemory(phone.id, "water", "today", { day: today, cups: 0 });

@@ -65,7 +65,10 @@ export function appIconsOf(phone: Phone): Partial<Record<IconAppId, string>> {
   return out;
 }
 
-/** 사진첩에서 사진을 지우면 그 사진을 쓰던 앱 아이콘은 기본으로. 바뀐 것이 없으면 null */
+/**
+ * 사진첩에서 사진을 지우면 그 사진을 쓰던 앱 아이콘은 기본으로. 바뀐 것이 없으면 null.
+ * 그림·글자 아이콘(`glyph:`·`text:`)은 사진이 아니라 그대로 둔다.
+ */
 export function withoutIconPhoto(phone: Phone, photoId: string): Phone["appIcons"] | null {
   const icons = phone.appIcons;
   if (!icons || !Object.values(icons).includes(photoId)) return null;

@@ -120,14 +120,37 @@ describe("테마 파일 (.ktheme)", () => {
   MessageCellStyle-Receive { -ios-background-image: 'chatroomBubbleReceive01.png' 20px 20px; }
   `;
   it("이름 · 바탕 색 · 말풍선 그림을 찾는다", () => {
-    expect(readKthemeCss(css)).toEqual({
+    expect(readKthemeCss(css)).toMatchObject({
       name: "봄날",
       bg: "#FBE3E8",
       bgImage: "chatroomBgImage.png",
       meImage: "chatroomBubbleSend01.png",
       otherImage: "chatroomBubbleReceive01.png",
+      meInk: "#000",
     });
     expect(readKthemeCss("").name).toBeNull();
+  });
+  it("말풍선 그림의 늘어나는 자리 · 글자 자리 · 이어지는 말풍선 · 기본 프로필을 읽는다", () => {
+    const k = readKthemeCss(`
+      MessageCellStyle-Send {
+        -ios-background-image: 'send01.png' 14px 13px;
+        -ios-group-background-image: 'send02.png' 14px 9px;
+        -ios-title-edgeinsets: 12px 14px 10px 59px; /* 위, 좌, 아래, 우 */
+        -ios-text-color: #2A2C32;
+      }
+      MessageCellStyle-Receive { -ios-background-image: 'recv01.png'; }
+      InputBarStyle-Chat { background-color: #FFFFFF; }
+      DefaultProfileStyle { -ios-profile-images: 'profileImg01.png'; }
+    `);
+    expect(k.me).toEqual({ file: "send01.png", capX: 14, capY: 13 });
+    expect(k.meGroup).toEqual({ file: "send02.png", capX: 14, capY: 9 });
+    expect(k.meInsets).toEqual([12, 14, 10, 59]);
+    expect(k.meGroupInsets).toEqual([12, 14, 10, 59]);
+    expect(k.other).toEqual({ file: "recv01.png", capX: -1, capY: -1 });
+    expect(k.otherGroup).toEqual(k.other);
+    expect(k.meInk).toBe("#2A2C32");
+    expect(k.inputBg).toBe("#FFFFFF");
+    expect(k.profileImage).toBe("profileImg01.png");
   });
   it("그림은 Images 폴더의 고해상도부터 찾는다", () => {
     expect(imageCandidates("a.png").slice(0, 2)).toEqual(["Images/a@3x.png", "a@3x.png"]);

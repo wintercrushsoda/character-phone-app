@@ -7,8 +7,9 @@ import {
   buildPrompt,
   buildSystem,
   buildTurns,
-  HISTORY_LIMIT,
 } from "./build";
+import { HISTORY_LIMIT } from "./history";
+import { findRepeatedPhrases } from "./repeats";
 
 const NOW = new Date(2026, 11, 12, 23, 4).getTime();
 let n = 0;
@@ -132,5 +133,41 @@ describe("buildInitiativePrompt", () => {
     expect(last?.text).toContain("3시간");
     expect(last?.text).not.toContain("이어서 보내");
     expect(p.system).toBe(buildSystem(data, pair.id));
+  });
+});
+
+describe("findRepeatedPhrases (말버릇 반복)", () => {
+  const talk = (...replies: string[]) =>
+    replies.flatMap((r) => [msg("me", "응"), msg("character", r)]);
+
+  it("여러 답장에 되풀이된 표현을 찾고, 긴 표현 안의 짧은 표현은 빼고, ㅋㅋ는 세지 않는다", () => {
+    const found = findRepeatedPhrases(
+      talk(
+        "아 진짜 귀엽네 ㅋㅋ",
+        "아 진짜? 오늘 뭐 먹었어 ㅋㅋ",
+        "그건 좀 웃기다 ㅋㅋ",
+        "아 진짜! 나도 갈래 ㅋㅋ",
+      ),
+    );
+    expect(found).toEqual(["아 진짜"]);
+  });
+
+  it("한 답장 안에서 여러 번 나온 것은 한 번으로 세고, 답장이 적으면 아무것도 내지 않는다", () => {
+    expect(findRepeatedPhrases(talk("아 진짜 아 진짜 아 진짜", "응"))).toEqual([]);
+  });
+
+  it("되풀이가 있으면 답장 끝 안내(context)에만 붙고 지시문(system)은 그대로다", () => {
+    const data = sample();
+    const pair = data.pairs[0];
+    if (!pair) throw new Error("예시 페어가 없어요");
+    const roomId = data.messages[0]?.roomId ?? ("r" as RoomId);
+    const before = buildPrompt(data, pair.id, roomId, NOW);
+    for (const r of ["흐음~ 그렇구나", "흐음~ 그렇구나 알겠어", "흐음~ 그렇구나 내일 봐"]) {
+      data.messages.push(msg("me", "응", { roomId, sentAt: NOW + n }));
+      data.messages.push(msg("character", r, { roomId, sentAt: NOW + n }));
+    }
+    const after = buildPrompt(data, pair.id, roomId, NOW);
+    expect(after.system).toBe(before.system);
+    expect(after.context).toContain('"흐음~ 그렇구나"');
   });
 });

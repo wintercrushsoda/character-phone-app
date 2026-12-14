@@ -3,7 +3,63 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  color: #fff;
+  color: var(--wall-ink);
+}
+
+/*
+ * 아이콘 밝기는 배경화면 밝기를 따른다 (시안 A1).
+ * 어두운 배경: 흰 유리 20% + 흰 선 / 밝은 배경: 흰 유리 62% + 짙은 선, 이름도 짙게·그림자 없이.
+ * 홈 화면(.home)과 폰 설정 미리 보기(.ps-mini)가 같이 쓴다.
+ */
+[data-wall] {
+  --wall-ink: #fff;
+  --wall-sub: rgba(255, 246, 249, 0.65);
+  --wall-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --tile: rgba(255, 255, 255, 0.2);
+  --tile-ink: #fff;
+  --cal-tile: rgba(255, 255, 255, 0.92);
+}
+
+[data-wall="light"] {
+  --wall-ink: #2a1520;
+  --wall-sub: rgba(42, 21, 32, 0.6);
+  --wall-shadow: none;
+  --tile: rgba(255, 255, 255, 0.62);
+  --tile-ink: #2a1520;
+  --cal-tile: #fff;
+}
+
+/* 포인트 색 바탕(M1): 어두운 배경에선 soft 바탕 + 짙은 선, 밝은 배경에선 c1 바탕 + 흰 선 */
+[data-icon-fill="accent"] [data-wall] {
+  --tile: var(--p-soft);
+  --tile-ink: var(--p-bg);
+}
+
+[data-icon-fill="accent"] [data-wall="light"] {
+  --tile: var(--p-c1);
+  --tile-ink: #fff6f9;
+}
+
+/* 아이콘 칸 하나. data-face = 기본·사진·그림·글자 (글자는 고른 바탕 색을 직접 칠한다) */
+.app-face {
+  background: var(--tile);
+  color: var(--tile-ink);
+}
+
+.app-face[data-face="base"][data-app="messenger"] {
+  background: #fff6f9;
+}
+
+.app-face[data-face="base"][data-app="calendar"] {
+  background: var(--cal-tile);
+  color: #1c1a1e;
+}
+
+.app-face-text {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* 4열 격자 (시안 E1): 390 폭에서 아이콘 왼쪽 끝이 36 · 121 · 207 · 292 */
@@ -28,7 +84,7 @@
 .home-app {
   font-size: 12px;
   font-weight: 500;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  text-shadow: var(--wall-shadow);
 }
 
 .home-photo,
@@ -88,7 +144,7 @@
 .home-today-label {
   margin-top: auto;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--wall-sub);
 }
 
 .home-today-count {
@@ -114,17 +170,11 @@
   padding: 0;
   border: 0;
   border-radius: var(--icon-radius, 16px);
-  background: rgba(255, 255, 255, 0.22);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-}
-
-.home-icon[data-app="messenger"] {
-  background: var(--primary-bg);
 }
 
 /* 앱 아이콘으로 고른 사진 (L2): 칸을 꽉 채우고, 안 읽은 수는 그 위에 */
@@ -162,15 +212,18 @@
   text-shadow: none;
 }
 
+/* 달력 아이콘: 흰 바탕에 빨간 요일 + 날짜 (A1) */
 .home-cal-week {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--p-soft);
+  color: #ff6b6b;
 }
 
 .home-cal-day {
+  margin-top: 1px;
   font-size: 28px;
-  font-weight: 300;
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
 .home-dots {
@@ -184,13 +237,22 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, var(--wall-ink) 40%, transparent);
   /* 쪽이 바뀌면 색만 200ms (시안 M3) */
   transition: background-color 200ms ease;
 }
 
 .home-dots span[data-on] {
-  background: #fff;
+  background: var(--wall-ink);
+}
+
+/* 밝은 배경: 위젯·독 유리를 더 진하게(시안 A1 50%), 요일은 포인트 색 */
+.home[data-wall="light"] :is(.glass-widget, .home-dock) {
+  background: rgba(255, 255, 255, calc(var(--glass-a, 0.2) + 0.3));
+}
+
+.home[data-wall="light"] .home-today-week {
+  color: var(--p-c1);
 }
 
 /* 독 아이콘도 위 격자와 같은 네 세로선 */
@@ -203,16 +265,6 @@
   grid-template-columns: repeat(4, 62px);
   justify-content: space-between;
   align-items: center;
-}
-
-/* 폰 테마의 아이콘 바탕(M1): 포인트 색 바탕이면 연한 포인트 색 위에 진한 그림 */
-[data-icon-fill="accent"] .home-icon:not([data-app="messenger"]) {
-  background: var(--p-soft);
-  color: color-mix(in srgb, var(--p-bg) 65%, #000);
-}
-
-[data-icon-fill="accent"] .home-icon .home-cal-week {
-  color: inherit;
 }
 
 /* 잠금이 풀릴 때 (시안 M4): 위젯 → 아이콘 → 독 세 묶음이 살짝 아래·작은 데서 차례로 떠오른다 */

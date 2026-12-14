@@ -1,5 +1,7 @@
 import { Presence, StatusBar, usePresence, Wallpaper } from "@app/shell";
 import {
+  aiSettingsHref,
+  homeHref,
   navigate,
   openAppNext,
   phonePairsHref,
@@ -20,6 +22,7 @@ import type { Phone } from "@core/types";
 import { lookName, wallpaperOf } from "@core/wallpaper";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PasscodeSetup } from "../passcode";
+import { DeletePhoneSheet, markPhoneDeleted, TrashIcon, takeRenameAsk } from "../phones";
 import { AppIcons } from "./AppIcons";
 import { COPY as T } from "./copy";
 import { ThemeChat } from "./ThemeChat";
@@ -48,10 +51,16 @@ export function PhoneSettingsApp({
   const [view, setView] = useState<View>("main");
   // 옆 화면(자동 잠금 · 테마 · 채팅방 테마 · 앱 아이콘)은 뒤로 가는 동안(340ms) 남겨 둔다 (시안 M3)
   const [sub, subLeaving] = usePresence(view === "main" || view === "pass" ? null : view, 340);
-  const [sheet, setSheet] = useState<{ name: string } | null>(null);
+  // 폰 목록 카드 메뉴의 "이름 바꾸기"로 들어왔으면 이름 창을 바로 연다
+  const [sheet, setSheet] = useState<{ name: string } | null>(() =>
+    takeRenameAsk(phone.id) ? { name: phone.name } : null,
+  );
+  // 이 폰 지우기 창 (시안 X1·X2)
+  const [deleting, setDeleting] = useState(false);
   // 뒤로 가기: 이름 창 → 닫기, 옆 화면 → 첫 화면으로
   useBackLayer(view !== "main", () => setView("main"));
   useBackLayer(sheet !== null, () => setSheet(null));
+  useBackLayer(deleting, () => setDeleting(false));
   const prefs = settingsOf(phone);
   const wall = wallpaperOf(phone);
   const sameWall = lookName(wall.lock) === lookName(wall.home);
@@ -59,6 +68,7 @@ export function PhoneSettingsApp({
   /** Esc: 이름 창 → 닫기, 자동 잠금 목록 → 첫 화면 */
   const onEsc = useRef<() => void>(() => {});
   onEsc.current = () => {
+    if (deleting) return; // 지우기 창이 스스로 닫는다
     if (sheet) setSheet(null);
     else if (view !== "main" && view !== "pass") setView("main");
   };
@@ -102,11 +112,13 @@ export function PhoneSettingsApp({
 
       <div
         className="ps-main mo-under"
-        inert={view !== "main" || sheet !== null}
+        inert={view !== "main" || sheet !== null || deleting}
         data-covered={!!sub && !subLeaving}
       >
         <div className="ps-head">
           <h1 className="ps-h1">{T.title}</h1>
+          {/* 폰 안 = 이 폰만 (시안 S4) */}
+          <span className="ps-scope">{T.scope(phone.name)}</span>
         </div>
         <div className="ps-scroll">
           <button
@@ -191,6 +203,27 @@ export function PhoneSettingsApp({
               onClick={() => goOut(phonePairsHref(phone.id))}
             />
           </Group>
+
+          {/* AI·사용량·백업은 폰 밖 앱 설정 (시안 S4). 아래에 두어 몰입을 덜 깬다 */}
+          <button type="button" className="ps-out" onClick={() => goOut(aiSettingsHref)}>
+            <span className="ps-icon" aria-hidden="true">
+              <OutIcon />
+            </span>
+            <span className="ps-out-text">
+              <span>{T.toApp}</span>
+              <span className="ps-out-sub">{T.toAppSub}</span>
+            </span>
+            <Chevron />
+          </button>
+
+          {/* 이 폰 지우기: 앱 설정 줄과 떨어뜨려 따로 둔다 (시안 X1·X2) */}
+          <button type="button" className="ps-delete" onClick={() => setDeleting(true)}>
+            <span className="ps-icon ps-delete-icon" aria-hidden="true">
+              <TrashIcon size={18} />
+            </span>
+            <span className="ps-delete-label">{T.deletePhone}</span>
+          </button>
+          <p className="ps-delete-note">{T.deleteNote}</p>
         </div>
       </div>
 
@@ -309,6 +342,20 @@ export function PhoneSettingsApp({
           </>
         )}
       </Presence>
+
+      {deleting && (
+        <DeletePhoneSheet
+          phone={phone}
+          inPhone
+          onClose={() => setDeleting(false)}
+          onDeleted={(text, at) => {
+            // 폰 목록으로 나가 옆 폰을 가운데에 두고 알약을 띄운다.
+            // 주소 바꾸기(replace)는 지우기 창이 쌓은 뒤로 가기 칸을 거두며 지운 폰 주소로 되돌아가서, 새 칸으로 옮긴다
+            markPhoneDeleted(at, text);
+            navigate(homeHref);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -467,5 +514,25 @@ function SoundIcon() {
       <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
       <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
     </Svg>
+  );
+}
+
+/** 밖으로 나가는 화살표 (시안 S4) */
+function OutIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 5h5v5M19 5l-8 8" />
+      <path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" />
+    </svg>
   );
 }

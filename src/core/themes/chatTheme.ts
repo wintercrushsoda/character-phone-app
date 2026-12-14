@@ -3,6 +3,7 @@ import type {
   ChatPhotoChoice,
   ChatThemeChoice,
   ImportedChatTheme,
+  KakaoLook,
   Phone,
 } from "@core/types";
 
@@ -126,6 +127,11 @@ export function chatColorsOf(view: ChatThemeView, id = view.pick): ChatColors | 
   const imp = view.imported.find((x) => x.id === id);
   if (imp) return imp;
   return CHAT_PRESETS.find((p) => p.id === id)?.colors ?? null;
+}
+
+/** 고른 테마가 카카오톡 테마 파일에서 불러온 것이면 그 그림 모양 */
+export function kakaoLookOf(view: ChatThemeView, id = view.pick): KakaoLook | undefined {
+  return view.imported.find((x) => x.id === id)?.kakao;
 }
 
 /** 저장할 값. 아무것도 바꾸지 않았으면 undefined */

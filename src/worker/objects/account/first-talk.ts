@@ -26,13 +26,15 @@ import { buildInitiativePrompt } from "@core/prompts";
 import {
   diffScope,
   fromRecords,
+  keyOf,
   type RecordChange,
   type RecordMap,
   recordsFor,
   scopeOf,
   toRecords,
 } from "@core/sync";
-import type { MessageId, Timestamp } from "@core/types";
+import type { MessageId, PairId, Timestamp, TokenCounts } from "@core/types";
+import { addUsage, readClaudeUsage, readGeminiUsage, spendState } from "@core/usage";
 import type { PushMessage } from "@worker/push";
 
 /** 한 번 깨어날 때 보내는 먼저 톡 최대 개수 (나머지는 바로 다음 알람에) */
@@ -48,7 +50,15 @@ export interface FirstTalkDeps {
   /** 새 메시지 기록을 넣고 연결된 기기에 알린다 */
   put(changes: RecordChange[]): void;
   openKey(p: ProviderId): Promise<string | null>;
-  ask(p: ProviderId, key: string, model: string, depth: Depth, prompt: ChatPrompt): Promise<string>;
+  /** AI에 묻는다. onUsage로 실제 사용량(답한 모델, 토큰)을 알려 준다 */
+  ask(
+    p: ProviderId,
+    key: string,
+    model: string,
+    depth: Depth,
+    prompt: ChatPrompt,
+    onUsage?: (model: string, tokens: TokenCounts) => void,
+  ): Promise<string>;
   now(): Timestamp;
   newId(): string;
   /** 연결된 기기에 푸시 알림 (I-06). 실패해도 먼저 톡은 그대로 둔다 */
@@ -56,9 +66,17 @@ export interface FirstTalkDeps {
 }
 
 /**
+ * 먼저 톡은 짧은 한두 마디라 깊이 생각할 일이 아니다. 생각한 양도 답 값(가장 비싼 칸)으로 내므로
+ * 고른 생각 깊이와 상관없이 가장 짧게(끔 = low) 한다.
+ */
+const FIRST_TALK_DEPTH: Depth = "off";
+
+/**
  * ② 내 서버의 먼저 톡 (I-05). 알람이 울리면 때가 된 페어마다 AI로 먼저 톡을 만들어
  * 대화방에 안 읽은 메시지로 넣는다. 다음에 깨어날 시각을 돌려준다 (없으면 null).
  * 설정이나 키가 없으면 아무것도 하지 않는다 (화면이 설정을 보내면 다시 계산한다).
+ * 비용 한도를 "멈추기"로 정했고 다 썼으면 보내지 않고 쉬었다가 다시 본다.
+ * 실제 사용량은 사용량 기록(usage:*)에 더한다.
  */
 export async function runFirstTalk(d: FirstTalkDeps): Promise<Timestamp | null> {
   const s = d.settings;
@@ -66,6 +84,11 @@ export async function runFirstTalk(d: FirstTalkDeps): Promise<Timestamp | null> 
   const key = await d.openKey(s.provider);
   if (!key) return null;
   const now = d.now();
+  const start = fromRecords(d.records());
+  if (spendState(start.usage ?? [], start.spendLimit, now, s.offsetMin).blocks) {
+    const wake = nextWakeAt(start, s.offsetMin, now, limitsOf(s.limits));
+    return wake === null ? null : Math.max(wake, now + RETRY_MS);
+  }
   let failed = false;
   const due = duePlans(fromRecords(d.records()), s.offsetMin, now, limitsOf(s.limits));
   for (const plan of due.slice(0, MAX_PER_WAKE)) {
@@ -73,7 +96,11 @@ export async function runFirstTalk(d: FirstTalkDeps): Promise<Timestamp | null> 
       const data = fromRecords(d.records());
       const cue = cueFor(data, plan, now);
       const prompt = buildInitiativePrompt(data, plan.pairId, plan.roomId, now, cue);
-      const parts = splitReply(await d.ask(s.provider, key, s.model, s.depth, prompt));
+      const record = (model: string, tokens: TokenCounts) =>
+        d.put([usageChange(d, plan.pairId, s.provider, model, tokens, s.offsetMin)]);
+      const parts = splitReply(
+        await d.ask(s.provider, key, s.model, FIRST_TALK_DEPTH, prompt, record),
+      );
       if (parts.length === 0) throw new AiError("refused");
       // 받는 동안 내가 말을 했으면 버린다
       const fresh = fromRecords(d.records());
@@ -112,6 +139,28 @@ export async function runFirstTalk(d: FirstTalkDeps): Promise<Timestamp | null> 
   return wake;
 }
 
+/** 먼저 톡 한 번의 사용량을 그날 그 페어 묶음에 더한 기록 */
+function usageChange(
+  d: FirstTalkDeps,
+  pairId: PairId,
+  provider: ProviderId,
+  model: string,
+  tokens: TokenCounts,
+  offsetMin: number,
+): RecordChange {
+  const days = fromRecords(d.records()).usage ?? [];
+  const day = addUsage(days, {
+    at: d.now(),
+    offsetMin,
+    pairId,
+    kind: "firstTalk",
+    provider,
+    model,
+    tokens,
+  });
+  return { key: keyOf.usage(day), value: day };
+}
+
 /**
  * 먼저 톡 알림 내용: 제목은 캐릭터 이름, 본문은 첫 말풍선(별표 몸짓은 글로 풀어서).
  * 누르면 그 페어가 든 폰의 대화방이 열린다 (`?chat=<페어>`).
@@ -143,6 +192,7 @@ export async function askAi(
   model: string,
   depth: Depth,
   prompt: ChatPrompt,
+  onUsage?: (model: string, tokens: TokenCounts) => void,
 ): Promise<string> {
   let res: Response;
   try {
@@ -167,6 +217,9 @@ export async function askAi(
   }
   if (!res.ok) throw new AiError(kindFromStatus(res.status));
   const body: unknown = await res.json();
+  const b = (body ?? {}) as { usage?: unknown; usageMetadata?: unknown; model?: unknown };
+  const tokens = p === "claude" ? readClaudeUsage(b.usage) : readGeminiUsage(b.usageMetadata);
+  if (tokens) onUsage?.(typeof b.model === "string" && b.model ? b.model : model, tokens);
   if (p === "claude") {
     const r = readClaudeMessage(body);
     if (r.refused) throw new AiError("refused");

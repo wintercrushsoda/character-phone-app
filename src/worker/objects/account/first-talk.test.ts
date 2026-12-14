@@ -1,7 +1,7 @@
 import { AiError } from "@core/ai";
 import { DEFAULT_LIMIT_CHOICE } from "@core/budget";
 import { keyOf, type RecordChange, type RecordMap } from "@core/sync";
-import type { Message, Pair } from "@core/types";
+import type { Message, Pair, UsageDay } from "@core/types";
 import { describe, expect, it } from "vitest";
 import { type FirstTalkDeps, runFirstTalk } from "./first-talk";
 
@@ -141,5 +141,64 @@ describe("runFirstTalk (② 서버 먼저 톡)", () => {
       },
     });
     expect(puts).toHaveLength(0);
+  });
+
+  it("실제 사용량을 그날 그 페어 묶음에 남기고, 생각은 가장 짧게 한다", async () => {
+    const { deps, records } = setup(NOON - 5 * H);
+    let depth = "";
+    await runFirstTalk({
+      ...deps,
+      ask: async (_p, _k, _m, d, _prompt, onUsage) => {
+        depth = d;
+        onUsage?.("claude-opus-5-5", {
+          input: 1000,
+          cacheWrite: 0,
+          cacheWrite1h: 0,
+          cacheRead: 0,
+          output: 100,
+        });
+        return "뭐 해?";
+      },
+    });
+    expect(depth).toBe("off");
+    const day = records.get("usage:20261214:p1") as UsageDay;
+    expect(day.rows[0]).toMatchObject({ kind: "firstTalk", calls: 1, input: 1000, output: 100 });
+    expect(day.rows[0]?.dollars).toBeCloseTo(0.006);
+  });
+
+  it("비용 한도를 멈추기로 정했고 다 썼으면 보내지 않는다", async () => {
+    const { deps, puts, records } = setup(NOON - 5 * H);
+    records.set(keyOf.spendLimit(), {
+      on: true,
+      period: "day",
+      unit: "usd",
+      dollars: 1,
+      tokens: 0,
+      atLimit: "stop",
+      updatedAt: 0,
+    });
+    records.set("usage:20261214:p1", {
+      day: "2026-12-14",
+      pairId: "p1",
+      updatedAt: 0,
+      rows: [
+        {
+          kind: "reply",
+          provider: "claude",
+          model: "claude-opus-5-5",
+          calls: 1,
+          dollars: 1.5,
+          unpriced: 0,
+          input: 0,
+          cacheWrite: 0,
+          cacheWrite1h: 0,
+          cacheRead: 0,
+          output: 0,
+        },
+      ],
+    });
+    const next = await runFirstTalk(deps);
+    expect(puts).toHaveLength(0);
+    expect(next).toBe(NOON + 30 * 60_000);
   });
 });

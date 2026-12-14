@@ -43,7 +43,7 @@ describe("설치 정보", () => {
     );
     expect(t.phoneId).toBeNull();
     expect(t.name).toBe("ab");
-    expect(t.bg).toBe("#2A2730");
+    expect(t.bg).toBe("#16161B");
     expect(cleanName("   ", "기본")).toBe("기본");
   });
 

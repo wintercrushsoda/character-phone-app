@@ -10,7 +10,9 @@ export type Saving =
   /** 지운 페어의 대화 칸 없애기 */
   | { pairRemoved: PairId }
   /** 폰 하나의 메모 칸 */
-  | { memos: PhoneId };
+  | { memos: PhoneId }
+  /** AI 사용량·비용 한도 */
+  | { usage: true };
 
 /**
  * 계정 데이터를 한곳에서 들고 있는 저장통.
@@ -51,6 +53,10 @@ export function createAccountStore(open: () => Promise<Backend>): AccountStore {
         saving.memos,
         d.memos.filter((m) => m.phoneId === saving.memos),
       );
+      return;
+    }
+    if ("usage" in saving) {
+      void backend.saveUsage(d.usage ?? [], d.spendLimit ?? null);
       return;
     }
     if ("phone" in saving) {

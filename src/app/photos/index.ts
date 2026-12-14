@@ -10,7 +10,9 @@ export {
   removePhonePhotos,
   removePhoto,
   removeProfilePhoto,
+  saveCommonImage,
   saveProfilePhoto,
+  useCommonImage,
   usePhotos,
   usePhotoUrl,
   useProfilePhoto,
@@ -18,3 +20,5 @@ export {
 export { cropSquare, shrinkTo } from "./shrink";
 export type { PhotoSync } from "./sync";
 export { connectPhotoSync } from "./sync";
+export type { PhotoTrials } from "./trial";
+export { usePhotoTrials } from "./trial";

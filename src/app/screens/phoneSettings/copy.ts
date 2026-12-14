@@ -1,6 +1,12 @@
 /** 폰 설정 앱의 글귀 (시안 L1) */
 export const COPY = {
   title: "폰 설정",
+  /** 범위 알약 · 앱 설정 가는 줄 (시안 S4) */
+  scope: (name: string) => `이 폰에만 적용 · ${name}`,
+  toApp: "AI · 사용량 · 백업은 앱 설정에서",
+  toAppSub: "폰 밖으로 나가서 열려요",
+  deletePhone: "이 폰 지우기",
+  deleteNote: "지울 때 페어까지 지울지 고를 수 있어요. 캐릭터와 나는 남아요.",
   phoneLabel: (name: string) => `이 폰: ${name}. 이름 바꾸기`,
   rename: "이름 바꾸기",
   groups: { screen: "화면", lock: "잠금", notify: "알림", messenger: "메신저" },
@@ -28,23 +34,31 @@ export const COPY = {
   renamed: "이름을 바꿨어요",
   /** 앱 아이콘 (시안 L2) */
   icons: "앱 아이콘",
-  iconsValue: (n: number) => (n ? `내 사진 ${n}개` : "기본"),
-  iconLabel: (name: string, custom: boolean, picked: boolean) =>
-    `${name} 아이콘, ${custom ? "내 사진" : "기본"}${picked ? ", 고름" : ""}`,
+  iconsValue: (n: number) => (n ? `${n}개 바꿈` : "기본"),
+  iconLabel: (name: string, kind: string, picked: boolean) =>
+    `${name} 아이콘, ${kind}${picked ? ", 고름" : ""}`,
   iconsPreview: "홈 화면 미리 보기. 아이콘을 눌러 바꿀 앱을 골라요",
-  iconOf: (name: string) => `${name} 아이콘`,
-  iconMine: "내 사진",
-  iconBase: "기본 아이콘",
+  iconsNow: "아이콘을 눌러 바꿀 앱을 골라요 · 지금: ",
+  /** 아이콘 종류 네 칸 (A1) */
+  iconKinds: "아이콘 종류",
+  kinds: { base: "기본", photo: "사진", glyph: "그림", text: "글자" },
+  iconBaseHint: "기본 그림으로 돌아가요. 모양과 바탕은 폰 설정 › 테마의 “앱 아이콘 모양”을 따라요.",
   iconPics: "아이콘으로 쓸 사진",
   iconPic: (n: number, picked: boolean) => `사진 ${n}${picked ? ", 고름" : ""}`,
   iconNoPics: "이 폰 사진첩에 사진이 없어요. 다른 앨범에서 골라 보세요.",
   otherAlbum: "다른 앨범에서",
-  iconReset: "기본 아이콘으로",
-  iconsHint: "사진 가운데를 네모로 잘라 써요. 앱 이름은 그대로 보여요.",
+  iconsHint: "이 폰 사진첩 · 가운데를 네모로 잘라 써요. 앱 이름은 그대로 보여요.",
+  iconGlyphs: "아이콘으로 쓸 그림",
+  iconGlyphHint: "다른 아이콘과 같은 굵기·같은 크기로 그린 그림 16개예요.",
+  iconText: "아이콘 글자",
+  iconTextMax: "2글자까지",
+  iconTextHolder: "글자",
+  iconColors: "바탕 색",
+  iconColor: (n: number) => `바탕 색 ${n}`,
   iconsSaved: "홈 화면 아이콘을 바꿨어요",
   iconFailed: "사진을 넣지 못했어요",
   /** 폰 테마 (시안 M1) */
-  theme: "테마",
+  theme: "폰 테마",
   lockPreview: "잠금화면 미리 보기",
   homePreview: "홈 화면 미리 보기",
   accent: "포인트 색",
@@ -56,7 +70,7 @@ export const COPY = {
   clockGroup: "시계 글꼴",
   shape: "앱 아이콘 모양",
   fill: "앱 아이콘 바탕",
-  shapeHint: "내 사진으로 바꾼 아이콘(앱 아이콘 화면)도 같은 모양으로 잘려요.",
+  shapeHint: "앱 아이콘 화면에서 바꾼 아이콘(사진·그림·글자)도 같은 모양으로 잘려요.",
   themeSaved: "테마를 바꿨어요",
   /** 채팅방 테마 (시안 M2) */
   chatTheme: "채팅방 테마",
@@ -75,10 +89,12 @@ export const COPY = {
   mineHint: "글자 색은 말풍선 색에 맞춰 잘 보이는 쪽으로 정해져요.",
   importFile: "테마 파일 불러오기 (.ktheme)",
   importHint:
-    "카카오톡 테마 파일과 호환돼요. 배경과 말풍선 색을 가져와요. 불러온 테마는 오른쪽 위 ×로 뺄 수 있어요.",
+    "카카오톡 아이폰용 테마 파일(.ktheme)을 넣으면 말풍선 그림, 배경 그림, 글자 색, 기본 프로필을 가져와요. 글꼴은 테마 파일에 없어서 못 가져와요. 불러온 테마는 오른쪽 위 ×로 뺄 수 있어요.",
   imported: (name: string) => `${name} (불러옴)`,
   importDone: "테마를 불러왔어요",
   importFailed: "테마 파일을 읽지 못했어요",
+  importApk:
+    "안드로이드용(.apk) 테마는 아직 못 읽어요. 같은 테마의 아이폰용(.ktheme) 파일을 넣어 주세요",
   importFull: "불러온 테마가 너무 많아요. 하나를 빼고 다시 해 주세요",
   removeImported: (name: string) => `${name} 빼기`,
   removed: "불러온 테마를 뺐어요",

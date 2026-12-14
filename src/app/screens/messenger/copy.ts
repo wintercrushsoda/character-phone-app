@@ -86,6 +86,9 @@ export const COPY = {
     `${month}월 ${day}일${today ? " 오늘" : ""}, ${n ? `메시지 ${n}개` : "대화 없음"}`,
   weekdays: ["월", "화", "수", "목", "금", "토", "일"],
   close: "닫기",
+  /** 비용 한도에 닿아 멈췄을 때 머리 밑 얇은 줄 (시안 C1) */
+  spendStop: "한도에 닿아 AI 답장을 멈췄어요. 보낸 말은 저장돼요.",
+  spendChange: "한도 바꾸기",
 } as const;
 
 /**
@@ -120,6 +123,12 @@ export const AI_ERROR: Record<AiErrorKind, { title: string; body: string; sub: s
   refused: {
     title: "AI가 답하지 않았어요",
     body: "이 대화에는 답장을 만들지 못했어요. 말을 바꿔서 다시 보내 보세요.",
+    sub: "",
+  },
+  // 대화방에서는 카드 대신 머리 밑 얇은 줄(SpendStopBar)로 알린다 (시안 C1)
+  budget: {
+    title: "AI 한도에 닿아 답장을 멈췄어요",
+    body: "보낸 말은 저장돼요. 설정 → AI 사용량에서 한도를 바꿀 수 있어요.",
     sub: "",
   },
   other: {

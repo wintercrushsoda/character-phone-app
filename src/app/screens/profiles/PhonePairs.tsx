@@ -65,25 +65,6 @@ function PhonePairsView({ phone }: { phone: Phone }) {
       ],
     });
 
-  const askDeletePhone = () =>
-    setSheet({
-      title: T.deleteTitle(phone.name),
-      body: T.deleteBody,
-      actions: [
-        {
-          label: T.deleteYes,
-          tone: "danger",
-          onPick: () => {
-            close();
-            actions.deletePhone(phone.id);
-            toast(T.deleted);
-            navigate(homeHref, { replace: true });
-          },
-        },
-        { label: COPY.cancel, tone: "plain", onPick: close },
-      ],
-    });
-
   const tint = (c: PhoneColors | null) => c ?? NO_PHONE_TINT;
 
   return (
@@ -221,11 +202,6 @@ function PhonePairsView({ phone }: { phone: Phone }) {
       </div>
       <p className="pf-hint pf-hint--list">{editing ? T.hintEditing : T.hint}</p>
 
-      <div className="pf-danger-wrap" style={{ marginTop: 36 }}>
-        <button type="button" className="pf-danger" onClick={askDeletePhone}>
-          {T.deletePhone}
-        </button>
-      </div>
       <div className="pf-bottom-space" />
 
       {!editing && (

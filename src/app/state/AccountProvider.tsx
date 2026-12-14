@@ -1,4 +1,4 @@
-import { createAiReplySource } from "@app/ai";
+import { createAiReplySource, setBudgetSource, setUsageSink } from "@app/ai";
 import { createBackend } from "@app/backend";
 import type { ReplySource } from "@core/chat";
 import type { AccountData } from "@core/types";
@@ -36,10 +36,22 @@ export function AccountProvider({
 }) {
   const [value] = useState<AccountContextValue>(() => {
     const store = createAccountStore(createBackend);
-    return { store, actions: createActions(store), replies: replies ?? createAiReplySource() };
+    const actions = createActions(store);
+    return {
+      store,
+      actions,
+      replies: replies ?? createAiReplySource({ saveRecap: actions.saveRecap }),
+    };
   });
   useEffect(() => {
     void value.store.load();
+    // AI를 부른 곳 어디서든 실제 사용량이 저장되게 한다
+    setUsageSink(value.actions.recordUsage);
+    setBudgetSource(() => value.store.getSnapshot());
+    return () => {
+      setUsageSink(null);
+      setBudgetSource(null);
+    };
   }, [value]);
   return <AccountContext value={value}>{children}</AccountContext>;
 }

@@ -3,15 +3,17 @@ import type { ChatPrompt, ChatTurn } from "@core/ai";
 import { formatGap, type InitiativeCue } from "@core/initiative";
 import { formatClock, formatLongDate, withAnd } from "@core/summary";
 import type { AccountData, Message, PairId, RoomId, Timestamp } from "@core/types";
+import { historyWindow, recapFor } from "./history";
+import { findRepeatedPhrases } from "./repeats";
 import { PROMPT_TEXT as T } from "./text";
-
-/** 한 번에 보내는 지난 대화 개수. 많을수록 비싸고 느리다 */
-export const HISTORY_LIMIT = 80;
 
 const section = (title: string, body: string) => (body.trim() ? `${title}\n${body.trim()}` : "");
 
-/** 페어 설정(캐릭터·나·관계·기억)으로 지시문을 만든다. 같은 페어면 매번 같은 글이 된다 */
-export function buildSystem(data: AccountData, pairId: PairId): string {
+/**
+ * 페어 설정(캐릭터·나·관계·기억)으로 지시문을 만든다. 같은 페어면 매번 같은 글이 된다.
+ * recap: 지난 대화창 밖으로 나간 앞부분 요약 (창이 밀릴 때만 바뀐다)
+ */
+export function buildSystem(data: AccountData, pairId: PairId, recap = ""): string {
   const pair = data.pairs.find((p) => p.id === pairId);
   const character = data.characters.find((c) => c.id === pair?.characterId);
   const persona = data.personas.find((p) => p.id === pair?.personaId);
@@ -24,6 +26,7 @@ export function buildSystem(data: AccountData, pairId: PairId): string {
     section(T.persona(me), persona?.profile ?? ""),
     section(T.relationship, pair?.relationship ?? ""),
     section(T.memory, pair?.memory ?? ""),
+    section(T.recap, recap),
     T.rules(actsOn(pair)),
   ]
     .filter(Boolean)
@@ -43,7 +46,7 @@ function textOf(m: Message): string {
  */
 export function buildTurns(messages: readonly Message[]): ChatTurn[] {
   const turns: ChatTurn[] = [];
-  for (const m of messages.filter((x) => !x.deleted).slice(-HISTORY_LIMIT)) {
+  for (const m of historyWindow(messages).kept) {
     const text = textOf(m);
     if (!text) continue;
     const role = m.sender === "character" ? "assistant" : "user";
@@ -69,10 +72,14 @@ export function buildPrompt(
   const messages = data.messages
     .filter((m) => m.roomId === roomId)
     .sort((a, b) => a.sentAt - b.sentAt);
+  const room = data.rooms.find((r) => r.id === roomId);
+  // 최근 답장에서 되풀이된 표현은 지시문(캐시되는 앞부분)이 아니라 맨 끝 안내에만 붙인다
+  const repeated = findRepeatedPhrases(messages);
+  const clock = T.now(`${formatLongDate(now)} ${formatClock(now)}`);
   return {
-    system: buildSystem(data, pairId),
+    system: buildSystem(data, pairId, recapFor(room, historyWindow(messages).cutoffAt)),
     turns: buildTurns(messages),
-    context: T.now(`${formatLongDate(now)} ${formatClock(now)}`),
+    context: repeated.length ? `${clock}\n${T.avoid(repeated)}` : clock,
   };
 }
 

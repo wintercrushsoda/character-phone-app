@@ -23,6 +23,7 @@ export function Avatar({
     <span
       className={`avatar${className ? ` ${className}` : ""}`}
       aria-hidden="true"
+      data-empty={url ? undefined : true}
       style={{ width: size, height: size, borderRadius: radius, fontSize: Math.round(size * 0.42) }}
     >
       {url ? <img className="avatar-photo" src={url} alt="" draggable={false} /> : name.slice(0, 1)}

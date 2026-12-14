@@ -17,9 +17,10 @@ export type Route =
   | { name: "phoneWallpaper"; phoneId: string }
   | { name: "pairNew"; phoneId: string }
   | { name: "phoneNew" }
-  | { name: "aiSettings" }
+  | { name: "aiSettings"; start?: "firstTalk" }
   | { name: "setupKey" }
   | { name: "setupInstall" }
+  | { name: "guide" }
   | { name: "phoneInstall"; phoneId: string }
   | { name: "devices" }
   | { name: "backup" }
@@ -42,8 +43,11 @@ const PATTERNS: [RegExp, (id: string) => Route][] = [
   [/^\/phones\/([^/]+)\/wallpaper\/?$/, (id) => ({ name: "phoneWallpaper", phoneId: id })],
   [/^\/phones\/([^/]+)\/pairs\/new\/?$/, (id) => ({ name: "pairNew", phoneId: id })],
   [/^\/settings\/ai\/?$/, () => ({ name: "aiSettings" })],
+  // 먼저 톡 하루 한도 칸으로 바로 (잠금화면 한도 알림에서 연다)
+  [/^\/settings\/ai\/first-talk\/?$/, () => ({ name: "aiSettings", start: "firstTalk" })],
   [/^\/setup\/key\/?$/, () => ({ name: "setupKey" })],
   [/^\/setup\/install\/?$/, () => ({ name: "setupInstall" })],
+  [/^\/setup\/guide\/?$/, () => ({ name: "guide" })],
   [/^\/settings\/devices\/?$/, () => ({ name: "devices" })],
   [/^\/settings\/backup\/?$/, () => ({ name: "backup" })],
   [/^\/join\/?$/, () => ({ name: "join" })],
@@ -73,10 +77,14 @@ export const characterHref = (id: string) => href(`/characters/${seg(id)}/`);
 export const personaHref = (id: string) => href(`/me/${seg(id)}/`);
 export const pairHref = (id: string) => href(`/pairs/${seg(id)}/`);
 export const aiSettingsHref = href("/settings/ai/");
+/** 설정 › AI 사용량 › 먼저 톡 하루 한도 */
+export const firstTalkLimitHref = href("/settings/ai/first-talk/");
 /** 첫 설정 2단계 AI 키 (② 내 서버, 시안 E2). 설치 비밀번호(E1) 다음에 여기로 보낸다 */
 export const setupKeyHref = href("/setup/key/");
 /** 첫 설정 3단계 설치 + 알림 (② 내 서버, 시안 E3). AI 키(E2) 다음 */
 export const setupInstallHref = href("/setup/install/");
+/** 처음 쓰는 사람 길잡이 (시안 W1·W2). 내 서버는 설치 비밀번호(E1) 다음, 바로 쓰기는 처음 열 때 */
+export const guideHref = href("/setup/guide/");
 /** 폰 하나를 홈 화면에 따로 설치 (폰 관리 → 꾸미기 → 홈 화면에 설치, 시안 E6) */
 export const phoneInstallHref = (phoneId: string) => href(`/p/${seg(phoneId)}/install/`);
 /** 기기 (폰 관리 → 메뉴 → 기기, 시안 E4. ② 내 서버만) */
@@ -136,6 +144,7 @@ function seedHistory() {
     route.name === "phones" ||
     route.name === "join" ||
     route.name === "setupKey" ||
+    route.name === "guide" ||
     route.name === "setupInstall"
   )
     return;

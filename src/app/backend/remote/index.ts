@@ -8,6 +8,7 @@ import {
   savePairChat,
   savePhone,
   savePhoneMemos,
+  saveUsage,
 } from "../local";
 import type { Backend } from "../types";
 import { SyncEngine } from "./engine";
@@ -56,6 +57,10 @@ export function createRemoteBackend(): Backend {
     async savePhoneMemos(phoneId, memos) {
       savePhoneMemos(phoneId, memos);
       sync.record(scopeOf.memos(phoneId), recordsFor.memos(phoneId, memos));
+    },
+    async saveUsage(days, limit) {
+      saveUsage(days, limit);
+      sync.record(scopeOf.usage(), recordsFor.usage(days, limit));
     },
     async replaceAll(data, photos) {
       replaceAll(data);

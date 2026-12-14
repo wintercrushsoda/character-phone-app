@@ -1,5 +1,5 @@
 import { useLimitChoice } from "@app/ai";
-import { aiSettingsHref, navigate, useAccountData } from "@app/state";
+import { firstTalkLimitHref, navigate, useAccountData } from "@app/state";
 import { Icon } from "@app/ui";
 import { limitsOf } from "@core/budget";
 import { capReached } from "@core/initiative";
@@ -56,7 +56,7 @@ export function CapNotice({ pairIds, now }: { pairIds: readonly PairId[]; now: n
       // 저장이 막혀 있으면 이번만 숨긴다
     }
     setSeen(id);
-    navigate(aiSettingsHref);
+    navigate(firstTalkLimitHref);
   };
 
   return (

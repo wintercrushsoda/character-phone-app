@@ -242,6 +242,31 @@ export async function saveProfilePhoto(src: CropSource, crop: Crop): Promise<str
   return id;
 }
 
+/**
+ * 테마 그림처럼 앨범에 보이지 않는 공용 그림을 저장한다 (카카오톡 테마의 대화방 바탕 등).
+ * 투명한 곳을 살리려고 받은 그림(PNG·WebP)을 그대로 넣는다. 번호를 돌려준다.
+ */
+export async function saveCommonImage(blob: Blob, width: number, height: number): Promise<string> {
+  const id = newId();
+  await putRecord({
+    key: recordKey(COMMON, id),
+    id,
+    phoneId: COMMON,
+    addedAt: Date.now(),
+    width,
+    height,
+    full: blob,
+    thumb: blob,
+  });
+  kickUploads();
+  return id;
+}
+
+/** 공용 그림 주소 (saveCommonImage로 넣은 것) */
+export function useCommonImage(id: string | null | undefined): string | null {
+  return usePhotoUrl(COMMON, id ?? null, "full");
+}
+
 /** 더 쓰지 않는 프로필 사진을 지운다 */
 export function removeProfilePhoto(id: string): Promise<void> {
   return removePhoto(COMMON, id);

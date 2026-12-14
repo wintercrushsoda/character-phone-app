@@ -1,0 +1,301 @@
+/* ── AI 사용량 · 비용 한도 (시안 C1·C2) ───────────────── */
+.st {
+  /* 어디에 썼나 막대 세 칸 · 한도 막대 경고색 */
+  --us-k2: #c98aa0;
+  --us-k3: #7a5566;
+  --us-warn: var(--wait);
+}
+
+:root[data-theme="light"] .st {
+  --us-k2: #d08ca3;
+  --us-k3: #ebc7d3;
+  --us-warn: #b26a00;
+}
+
+.us-card {
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.us-seg {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 34px;
+}
+
+.us-big {
+  margin: 16px 0 0;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-strong);
+}
+
+.us-big-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.us-bar {
+  margin-top: 14px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--pill);
+  overflow: hidden;
+}
+
+.us-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--st-accent);
+  transition:
+    width 300ms ease,
+    background-color 300ms ease;
+}
+
+.us-bar > span[data-level="near"] {
+  background: var(--us-warn);
+}
+
+.us-bar > span[data-level="over"] {
+  background: var(--danger);
+}
+
+.us-bar-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.us-bar-text[data-level="near"] {
+  color: var(--us-warn);
+}
+
+.us-bar-text[data-level="over"] {
+  color: var(--danger);
+}
+
+.us-line {
+  margin-top: 14px;
+  padding-top: 12px;
+  box-shadow: inset 0 0.5px 0 var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.us-line .num {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* 어디에 썼나: 한 줄 막대 + 범례 */
+.us-split {
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+
+.us-split > span {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.us-card [data-kind="reply"] {
+  background: var(--st-accent);
+}
+
+.us-card [data-kind="firstTalk"] {
+  background: var(--us-k2);
+}
+
+.us-card [data-kind="other"] {
+  background: var(--us-k3);
+}
+
+.us-kinds {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.us-kinds li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.us-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.us-kind {
+  flex: 1;
+  color: var(--text);
+}
+
+.us-kinds .num {
+  color: var(--text-2);
+}
+
+.us-model {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  box-shadow: inset 0 0.5px 0 var(--line);
+  font-size: 13px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+/* 페어별 */
+.us-pairs {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.us-pair {
+  height: 56px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.us-pair + .us-pair {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+
+.us-face {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.us-pair-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.us-pair-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.us-pair-text > span + span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.us-pair-v {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* 한도 묶음 */
+.us-limit {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.us-limit-body {
+  padding: 12px 14px 14px;
+  box-shadow: inset 0 0.5px 0 var(--line);
+  transition: opacity 200ms ease;
+}
+
+.us-limit-body[data-off="true"] {
+  opacity: 0.4;
+}
+
+.us-limit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.us-limit-row + .us-limit-row {
+  margin-top: 12px;
+}
+
+.us-seg2 {
+  width: 170px;
+  height: 34px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.us-seg2 button,
+.us-seg button {
+  font-size: 13px;
+}
+
+.us-limit .st-step > span {
+  min-width: 86px;
+}
+
+.us-limit-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-3);
+  word-break: keep-all;
+}
+
+.us-limit-hint[data-stop="true"] {
+  color: var(--danger);
+}
+
+.us-ft-row {
+  box-shadow: inset 0 0.5px 0 var(--line);
+}
+
+/* 설정 › AI 묶음의 "AI 사용량 · 한도" 줄 */
+.us-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.us-row-text > .us-row-sub {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.us-row .st-tile {
+  background: color-mix(in srgb, var(--st-accent) 16%, transparent);
+  color: var(--st-accent);
+}
+
+.us-row > svg:last-child {
+  color: var(--text-3);
+}

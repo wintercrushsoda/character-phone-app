@@ -7,6 +7,8 @@ import type {
   Persona,
   Phone,
   Room,
+  SpendLimit,
+  UsageDay,
 } from "@core/types";
 
 /**
@@ -17,6 +19,8 @@ import type {
  * - order:<characters|personas|pairs|phones>  (목록 순서. 폰 관리 화면 넘기는 순서 등)
  * - room:<페어ID>:<id> · message:<페어ID>:<id>
  * - memo:<폰ID>:<id>
+ * - usage:<날짜 20261214>:<페어ID 또는 none>  (AI 사용량 하루 묶음)
+ * - spend:limit  (비용 한도)
  *
  * 값이 null이면 지운 기록이다 (다른 기기에 지운 사실을 알리려고 남긴다).
  */
@@ -48,6 +52,8 @@ export const keyOf = {
   room: (pairId: string, id: string) => `room:${pairId}:${id}`,
   message: (pairId: string, id: string) => `message:${pairId}:${id}`,
   memo: (phoneId: string, id: string) => `memo:${phoneId}:${id}`,
+  usage: (d: UsageDay) => `usage:${d.day.replaceAll("-", "")}:${d.pairId ?? "none"}`,
+  spendLimit: () => "spend:limit",
 };
 
 /** 한 번에 비교할 칸. 이 이름으로 시작하는 기록만 본다 */
@@ -56,6 +62,7 @@ export const scopeOf = {
   phone: (phoneId: string) => [keyOf.item("phones", phoneId)],
   pairChat: (pairId: string) => [`room:${pairId}:`, `message:${pairId}:`],
   memos: (phoneId: string) => [`memo:${phoneId}:`],
+  usage: () => ["usage:", keyOf.spendLimit()],
 };
 
 const inScope = (key: string, scope: readonly string[]) =>
@@ -67,7 +74,13 @@ export function toRecords(data: AccountData): RecordMap {
   for (const list of COMMON_LISTS) addList(out, list, data[list]);
   for (const pair of data.pairs) addPairChat(out, pair.id, data.rooms, data.messages);
   for (const memo of data.memos) out.set(keyOf.memo(memo.phoneId, memo.id), memo);
+  addUsage(out, data.usage ?? [], data.spendLimit ?? null);
   return out;
+}
+
+function addUsage(out: RecordMap, days: readonly UsageDay[], limit: SpendLimit | null) {
+  for (const d of days) out.set(keyOf.usage(d), d);
+  if (limit) out.set(keyOf.spendLimit(), limit);
 }
 
 function addList(out: RecordMap, list: CommonList, items: readonly { id: string }[]) {
@@ -108,6 +121,11 @@ export const recordsFor = {
   memos(phoneId: string, memos: readonly Memo[]): RecordMap {
     return new Map(memos.map((m) => [keyOf.memo(phoneId, m.id), m]));
   },
+  usage(days: readonly UsageDay[], limit: SpendLimit | null): RecordMap {
+    const out: RecordMap = new Map();
+    addUsage(out, days, limit);
+    return out;
+  },
 };
 
 /**
@@ -142,6 +160,8 @@ export function fromRecords(map: RecordMap): AccountData {
   const rooms: Room[] = [];
   const messages: Message[] = [];
   const memos: Memo[] = [];
+  const usage: UsageDay[] = [];
+  let spendLimit: SpendLimit | null = null;
   const kindOf = new Map<string, CommonList>(COMMON_LISTS.map((l) => [ONE[l], l] as const));
   for (const [key, value] of map) {
     if (value === null || value === undefined) continue;
@@ -151,6 +171,8 @@ export function fromRecords(map: RecordMap): AccountData {
     else if (kind === "room") rooms.push(value as Room);
     else if (kind === "message") messages.push(value as Message);
     else if (kind === "memo") memos.push(value as Memo);
+    else if (kind === "usage") usage.push(value as UsageDay);
+    else if (key === keyOf.spendLimit()) spendLimit = value as SpendLimit;
   }
   for (const list of COMMON_LISTS) {
     const order = map.get(keyOf.order(list));
@@ -168,6 +190,8 @@ export function fromRecords(map: RecordMap): AccountData {
     rooms: liveRooms,
     messages: messages.filter((m) => roomIds.has(m.roomId)),
     memos,
+    usage,
+    spendLimit,
   };
 }
 
